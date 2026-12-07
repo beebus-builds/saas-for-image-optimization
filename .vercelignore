@@ -1,0 +1,11 @@
+.git
+.github
+node_modules
+.vercel
+docs
+tests
+data.db
+*.log
+.env
+.env.local
+coverage

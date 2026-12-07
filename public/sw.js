@@ -1,10 +1,10 @@
-const CACHE = 'imgpro-v2';
+const CACHE = 'imgpro-v4';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
-  '/icon-192.png',
-  '/icon-512.png'
+  '/icon-192.svg',
+  '/icon-512.svg'
 ];
 
 // CDN libs to cache on first use

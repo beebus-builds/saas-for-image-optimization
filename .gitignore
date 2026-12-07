@@ -29,6 +29,7 @@ Thumbs.db
 desktop.ini
 
 # Build / temp
+.vercel/
 dist/
 build/
 tmp/

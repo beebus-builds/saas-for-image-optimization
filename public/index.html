@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#6c5ce7">
-<meta name="description" content="Free online image tools: compress, resize, convert, crop, filter, watermark, and more. All in your browser — no uploads.">
+<meta name="description" content="Everyday image tools in your browser: compress, resize, crop, convert, filter and inspect common image formats. No signup; optional URL import.">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon-192.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -201,20 +201,20 @@ footer{margin-top:auto;padding:24px 28px;text-align:center;font-size:.8rem;color
   <div class="container">
     <div class="hero">
       <h1>Fix your images,<br>no signup required</h1>
-      <p>Compress, resize, crop, convert, remove backgrounds &amp; more — every tool runs right inside your browser. Your photos never leave your computer. Promise.</p>
+      <p>Compress, resize, crop, convert and inspect common image formats. Browser tools stay on your device; URL import uses our proxy, and cloud imports use your own cloud account.</p>
       <button class="btn btn-accent" id="heroCTA">Start Free &darr;</button>
     </div>
     <div class="features">
-      <div class="feature"><div class="icon">&#x1F4BE;</div><h3>Compress</h3><p>Squeeze any image under X KB — works like magic</p></div>
-      <div class="feature"><div class="icon">&#x2194;&#xFE0F;</div><h3>Resize &amp; Crop</h3><p>Change dimensions, chop the edges, keep the good stuff</p></div>
-      <div class="feature"><div class="icon">&#x1F504;</div><h3>Convert</h3><p>JPEG, PNG, WebP, GIF, BMP — whatever you need</p></div>
+      <div class="feature"><div class="icon">&#x1F4BE;</div><h3>Compress</h3><p>Try to hit a target file size, then download</p></div>
+      <div class="feature"><div class="icon">&#x2194;&#xFE0F;</div><h3>Resize &amp; Crop</h3><p>Change dimensions, crop edges, set aspect ratios</p></div>
+      <div class="feature"><div class="icon">&#x1F504;</div><h3>Convert</h3><p>Common browser-supported formats like JPEG, PNG, WebP and GIF</p></div>
       <div class="feature"><div class="icon">&#x2728;</div><h3>Filters &amp; Effects</h3><p>Blur, grayscale, sepia, brightness &amp; contrast tweaks</p></div>
-      <div class="feature"><div class="icon">&#x1F9F9;</div><h3>Remove BG</h3><p>Chroma key or smart edge detect — backgrounds gone</p></div>
-      <div class="feature"><div class="icon">&#x2122;&#xFE0F;</div><h3>Erase Watermark</h3><p>Blur out or patch over logos and text overlays</p></div>
+      <div class="feature"><div class="icon">&#x1F9F9;</div><h3>Remove BG</h3><p>Best on solid-color or simple backgrounds via chroma key or edge detection</p></div>
+      <div class="feature"><div class="icon">&#x2122;&#xFE0F;</div><h3>Erase Watermark</h3><p>Blur or fill a selected region; best on uniform backgrounds</p></div>
       <div class="feature"><div class="icon">&#x1F5BC;&#xFE0F;</div><h3>Merge Images</h3><p>Stack them side-by-side or vertically</p></div>
-      <div class="feature"><div class="icon">&#x23F9;&#xFE0F;</div><h3>Border &amp; Frame</h3><p>Colored borders, rounded corners, fancy frames</p></div>
-      <div class="feature"><div class="icon">&#x2728;</div><h3>Sharpen</h3><p>Make blurry photos crisp again</p></div>
-      <div class="feature"><div class="icon">&#x1F50D;</div><h3>Upscale</h3><p>Enlarge without turning into a pixel mess</p></div>
+      <div class="feature"><div class="icon">&#x23F9;&#xFE0F;</div><h3>Border &amp; Frame</h3><p>Colored borders and optional rounded corners</p></div>
+      <div class="feature"><div class="icon">&#x2728;</div><h3>Sharpen</h3><p>Unsharp-mask sharpening with optional denoise</p></div>
+      <div class="feature"><div class="icon">&#x1F50D;</div><h3>Upscale</h3><p>Enlarge 2–4× with smoothing or sharpening; not AI detail generation</p></div>
       <div class="feature"><div class="icon">&#x1F4DD;</div><h3>Meme Maker</h3><p>Top text, bottom text, instant classic</p></div>
       <div class="feature"><div class="icon">&#x2139;&#xFE0F;</div><h3>Image Info</h3><p>See metadata, color palette &amp; more geeky details</p></div>
     </div>
@@ -228,31 +228,31 @@ footer{margin-top:auto;padding:24px 28px;text-align:center;font-size:.8rem;color
 <!-- Page: Pricing -->
 <section class="page" id="page-pricing">
   <div class="container">
-    <div class="hero"><h1>Fair &amp; simple</h1><p>Everything works for free in your browser. The paid plan is for people who need the server-side API or faster batch processing.</p></div>
+    <div class="hero"><h1>Fair &amp; simple</h1><p>The browser tools are free and local to your device. API access is available for approved keys; checkout is in development.</p></div>
     <div class="pricing">
       <div class="plan">
         <h3>Free</h3>
         <div class="price">$0<span>/mo</span></div>
         <ul>
-          <li>All 15 tools, fully client-side</li>
-          <li>No uploads, nothing leaves your computer</li>
-          <li>Every format under the sun</li>
-          <li>Privacy-first, zero tracking</li>
+          <li>All browser tools run client-side</li>
+          <li>Your files stay on this device unless you use URL import</li>
+          <li>Common image formats your browser can decode</li>
+          <li>Privacy-first design; no account required</li>
         </ul>
         <button class="btn btn-outline" id="freeCTA" style="width:100%">Start Free</button>
       </div>
       <div class="plan featured">
-        <div class="badge">Most Popular</div>
-        <h3>Premium</h3>
-        <div class="price">$9<span>/mo</span></div>
+        <div class="badge">Planned</div>
+        <h3>API Access</h3>
+        <div class="price">Early access<span></span></div>
         <ul>
-          <li>Server-side processing (up to 100/day)</li>
-          <li>API access with your own key</li>
-          <li>Advanced compression via sharp</li>
-          <li>Faster batch processing</li>
-          <li>Email support within 24h</li>
+          <li>Target: server-side processing, 100 API calls/day</li>
+          <li>API keys can be issued manually today</li>
+          <li>Sharp-powered compress, convert, resize and info endpoints</li>
+          <li>Checkout and self-serve signup are not available yet</li>
+          <li>No committed SLA or email-support guarantee yet</li>
         </ul>
-        <button class="btn btn-accent" id="premiumCTA" style="width:100%">Coming Soon</button>
+        <button class="btn btn-outline" id="premiumCTA" style="width:100%" disabled>Not available yet</button>
       </div>
     </div>
   </div>
@@ -261,7 +261,7 @@ footer{margin-top:auto;padding:24px 28px;text-align:center;font-size:.8rem;color
 <!-- Page: Tools -->
 <section class="page" id="page-tools">
   <div class="container">
-    <div class="hero" style="padding:20px 0"><h1>Pick your tool</h1><p>Everything runs in your browser. Drop an image, tweak it, download it. That's it.</p></div>
+    <div class="hero" style="padding:20px 0"><h1>Pick your tool</h1><p>Processing usually happens in your browser. URL import uses our proxy; OCR downloads its engine; nothing is uploaded unless you choose one of those.</p></div>
     <div id="dashArea"></div>
 
     <!-- Tool tabs (scrollable on small screens) -->
@@ -288,14 +288,14 @@ footer{margin-top:auto;padding:24px 28px;text-align:center;font-size:.8rem;color
       <div id="dropzone">
         <div class="dz-icon">&#x1F4C2;</div>
         <p style="font-size:1.1rem;font-weight:600;margin-bottom:4px;">Drop images or click to browse</p>
-        <p style="font-size:.82rem;color:var(--text2)">JPG, PNG, WebP, BMP, TIFF, GIF, AVIF, SVG, HEIC &amp; ZIP</p>
+        <p style="font-size:.82rem;color:var(--text2)">Common browser-supported images (JPEG, PNG, WebP, GIF, BMP/TIFF where supported) &amp; ZIP. HEIC/AVIF support varies by browser.</p>
         <input type="file" id="fileInput" multiple accept="image/*,.zip" style="display:none">
       </div>
       <div class="flex" style="margin-bottom:8px">
         <span class="tool-label">&#x1F310; Import:</span>
         <input type="text" id="urlInput" placeholder="Paste image URL..." style="flex:1;min-width:180px">
         <button class="btn btn-accent btn-sm" id="urlLoadBtn">Load URL</button>
-        <button class="btn btn-outline btn-sm" id="gdriveBtn" title="Import from Google Drive">Google Drive</button>
+        <button class="btn btn-outline btn-sm" id="gdriveBtn" title="Open Google Drive, then paste its share link into the URL field">Google Drive (paste link)</button>
         <button class="btn btn-outline btn-sm" id="dropboxBtn" title="Import from Dropbox">Dropbox</button>
       </div>
 
@@ -422,6 +422,7 @@ footer{margin-top:auto;padding:24px 28px;text-align:center;font-size:.8rem;color
               <option value="smooth">Smooth</option><option value="sharp">Sharp</option>
             </select>
           </label>
+          <span style="font-size:.8rem;color:var(--text2)">&#x2139;&#xFE0F; Resampling and sharpening only; this is not AI detail generation.</span>
         </div>
       </div>
 
@@ -465,7 +466,7 @@ footer{margin-top:auto;padding:24px 28px;text-align:center;font-size:.8rem;color
           </label>
           <label class="tool-label" id="rgbKeyLabel">Key color: <input type="color" id="rgbKey" value="#00ff00" style="width:40px;height:30px;border:none;background:transparent;cursor:pointer"></label>
           <label class="tool-label">Tolerance: <input type="range" id="rgbTol" min="0" max="150" value="60" style="width:100px" oninput="document.getElementById('rgbTolV').textContent=this.value"> <span id="rgbTolV">60</span></label>
-          <span style="font-size:.8rem;color:var(--text2)">&#x2139;&#xFE0F; Chroma = solid color bg. Smart = edge-based detection</span>
+          <span style="font-size:.8rem;color:var(--text2)">&#x2139;&#xFE0F; Best for solid/simple backgrounds. Chroma = key color; Smart = edge + flood fill.</span>
         </div>
       </div>
 
@@ -538,10 +539,6 @@ document.querySelectorAll('[data-page]').forEach(el => {
 });
 document.getElementById('heroCTA').addEventListener('click', () => { showPage('tools'); });
 document.getElementById('freeCTA').addEventListener('click', () => { showPage('tools'); });
-document.getElementById('premiumCTA').addEventListener('click', () => {
-  toast('Premium coming soon — Stripe integration in Phase 2');
-});
-
 // ─── Tool tabs ───────────────────────────────────────────
 document.querySelectorAll('.tool-tab').forEach(tab => {
   tab.addEventListener('click', () => {
@@ -637,9 +634,6 @@ function renderCard(item) {
         <button class="card-action-btn btn-cmp" disabled>Compare</button>
         <button class="card-action-btn btn-und" disabled title="Undo">&#x21A9;</button>
         <button class="card-action-btn danger btn-rm" title="Remove">&#x2716;</button>
-      </div>
-    </div>`;
-        <button class="btn-rm" style="padding:6px 8px;border-radius:6px;border:1px solid #3a3a50;background:transparent;color:var(--text2);cursor:pointer;font-size:.72rem" title="Remove">&#x2716;</button>
       </div>
     </div>`;
   card.querySelector('.btn-dl').addEventListener('click', () => downloadOne(item));
@@ -785,13 +779,6 @@ async function processCompress(item, img) {
   }
 
   return { blob: item.file, dataUrl: URL.createObjectURL(item.file) };
-}
-    if (blob && blob.size <= targetBytes) return {blob,dataUrl:URL.createObjectURL(blob)};
-  }
-  const c = document.createElement('canvas'); c.width=16; c.height=16;
-  const ctx = c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,16,16); ctx.drawImage(img,0,0,16,16);
-  const blob = await blobFromCanvas(c, 'image/jpeg', 30);
-  return {blob,dataUrl:URL.createObjectURL(blob)};
 }
 
 // ─── Tool: Resize ────────────────────────────────────────
@@ -952,10 +939,6 @@ async function processBorder(item, img) {
     ctx.clip();
   }
   ctx.drawImage(img, bw, bw);
-  // Draw rounded overlay if radius
-  if (radius > 0) {
-    ctx.restore();
-  }
   const blob = await blobFromCanvas(c, 'image/png');
   return { blob, dataUrl: URL.createObjectURL(blob) };
 }
@@ -1084,10 +1067,6 @@ function smartFill(data, w, h, rx, ry, rw, rh, strength) {
       data[i + 2] = data[i + 2] * (1 - blend) + mb * blend;
     }
   }
-}
-
-  const blob = await blobFromCanvas(c, 'image/png');
-  return { blob, dataUrl: URL.createObjectURL(blob) };
 }
 
 // ─── Tool: Merge ─────────────────────────────────────────
@@ -1594,16 +1573,11 @@ async function importFromUrl() {
 }
 
 // ─── Cloud Storage Import ────────────────────────────────
-const GDRIVE_KEY = localStorage.getItem('gdrive_api_key') || '';
 const DROPBOX_KEY = localStorage.getItem('dropbox_app_key') || '';
 
 document.getElementById('gdriveBtn').addEventListener('click', () => {
-  if (!GDRIVE_KEY) {
-    const key = prompt('Enter your Google Drive API Key:\n(Get one at https://console.cloud.google.com/apis/credentials)');
-    if (key) { localStorage.setItem('gdrive_api_key', key); location.reload(); }
-    return;
-  }
-  loadGdrivePicker();
+  window.open('https://drive.google.com', '_blank', 'noopener');
+  toast('Open Google Drive, copy a share link, and paste it into the URL field');
 });
 
 document.getElementById('dropboxBtn').addEventListener('click', () => {
@@ -1614,28 +1588,6 @@ document.getElementById('dropboxBtn').addEventListener('click', () => {
   }
   loadDropboxChooser();
 });
-
-let _gdriveLoaded = false;
-async function loadGdrivePicker() {
-  if (_gdriveLoaded) return;
-  _gdriveLoaded = true;
-  // Google Picker API uses a callback approach
-  window.gdriveCallback = (data) => {
-    if (data.action === 'picked' && data.docs && data.docs.length) {
-      const doc = data.docs[0];
-      if (doc.type === 'photo' || doc.mimeType.startsWith('image/')) {
-        fetch('/api/fetch-image?url=' + encodeURIComponent(doc.url))
-          .then(r => r.blob()).then(blob => {
-            const file = new File([blob], doc.name || 'drive-image.jpg', { type: blob.type });
-            addItem(file);
-          }).catch(e => toast('Drive error: ' + e.message));
-      }
-    }
-  };
-  // Simple fallback: open Google Drive in a new tab and user can copy URL
-  toast('Configure Google Drive API key or paste a Drive share link in the URL field');
-  window.open('https://drive.google.com', '_blank');
-}
 
 async function loadDropboxChooser() {
   try {
@@ -1652,7 +1604,7 @@ async function loadDropboxChooser() {
 function openDropboxChooser() {
   if (!window.Dropbox) { toast('Dropbox SDK not loaded'); return; }
   window.Dropbox.choose({
-    linkType: 'preview',
+    linkType: 'direct',
     multiselect: true,
     extensions: ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.tiff', '.tif', '.avif'],
     success: files => {
@@ -1860,7 +1812,7 @@ function toast(msg) { TOAST.textContent = msg; TOAST.classList.add('show'); clea
 
 // ─── Init ────────────────────────────────────────────────
 document.getElementById('dashArea').innerHTML = `<div class="free-banner">
-  <span>&#x1F512; Free mode — all tools run client-side in your browser</span>
+  <span>&#x1F512; Browser mode — edits stay on this device unless you use URL import, OCR download, or Dropbox</span>
 </div>`;
 
 // Load JSZip for zip support
@@ -1886,7 +1838,7 @@ if ('serviceWorker' in navigator) {
     '\u{1F4A1} Tip: WebP is usually 25-35% smaller than JPEG at the same quality',
     '\u{1F4A1} Tip: Paste an image URL directly instead of downloading first',
     '\u{1F4A1} Tip: Smart Fill for Remove Watermark works best on solid backgrounds',
-    '\u{1F4A1} Tip: Anything you do here stays in your browser. No uploads, ever.',
+    '\u{1F4A1} Tip: Browser edits stay on this device; URL import uses the server-side proxy.',
   ];
   const tip = tips[Math.floor(Math.random() * tips.length)];
   const el = document.getElementById('dashArea');
@@ -1901,6 +1853,6 @@ if ('serviceWorker' in navigator) {
   }
 })();
 </script>
-<footer>Made with &#9749; and &#10084;&#65039; &mdash; no servers, no uploads, just your browser doing the work.</footer>
+<footer>Made with &#9749; and &#10084;&#65039; &mdash; local-first image tools, with optional server-side import and API access.</footer>
 </body>
 </html>
