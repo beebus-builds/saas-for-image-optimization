@@ -34,6 +34,18 @@ test('frontend includes IndexedDB project save and restore controls', () => {
   assert.match(html, /PROJECT_STORE_NAME/);
 });
 
+test('layered canvas editor is linked and its script parses', () => {
+  const home = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8');
+  const editor = fs.readFileSync(path.join(PUB, 'editor.html'), 'utf8');
+  const script = fs.readFileSync(path.join(PUB, 'editor.js'), 'utf8');
+
+  assert.match(home, /href="\/editor\.html"/);
+  assert.match(editor, /id="documentCanvas"/);
+  assert.match(editor, /id="layerList"/);
+  assert.match(editor, /id="exportButton"/);
+  assert.doesNotThrow(() => new vm.Script(script));
+});
+
 test('preset snapshots exclude app-level controls from tool settings', () => {
   const html = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8');
   const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1];

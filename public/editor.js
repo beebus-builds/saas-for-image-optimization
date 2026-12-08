@@ -1,0 +1,587 @@
+(() => {
+  'use strict';
+
+  const MAX_DOCUMENT_SIDE = 3000;
+  const HISTORY_LIMIT = 100;
+  const byId = id => document.getElementById(id);
+  const canvas = byId('documentCanvas');
+  const canvasContext = canvas.getContext('2d');
+  const stage = byId('canvasStage');
+  const layerList = byId('layerList');
+  const undoStack = [];
+  const redoStack = [];
+  let nextLayerId = 1;
+  let opacityStart = null;
+  let opacityLayerId = null;
+
+  const state = {
+    width: 1200,
+    height: 800,
+    layers: [],
+    activeLayerId: null,
+    tool: 'brush',
+    brushSize: 24,
+    color: '#b96b4a',
+    stroke: null,
+  };
+
+  function getLayer(id) {
+    return state.layers.find(layer => layer.id === id) || null;
+  }
+
+  function getActiveLayer() {
+    return getLayer(state.activeLayerId);
+  }
+
+  function setStatus(message, isError = false) {
+    const status = byId('statusMessage');
+    status.textContent = message;
+    status.classList.toggle('error', isError);
+  }
+
+  function fitCanvas() {
+    const availableWidth = Math.max(100, stage.clientWidth - 48);
+    const availableHeight = Math.max(100, stage.clientHeight - 48);
+    const scale = Math.min(availableWidth / state.width, availableHeight / state.height, 1);
+    canvas.style.width = `${Math.max(1, state.width * scale)}px`;
+    canvas.style.height = `${Math.max(1, state.height * scale)}px`;
+  }
+
+  function renderComposite() {
+    if (canvas.width !== state.width) canvas.width = state.width;
+    if (canvas.height !== state.height) canvas.height = state.height;
+    canvasContext.clearRect(0, 0, state.width, state.height);
+    for (const layer of state.layers) {
+      if (!layer.visible) continue;
+      canvasContext.save();
+      canvasContext.globalAlpha = layer.opacity;
+      canvasContext.drawImage(layer.canvas, 0, 0);
+      canvasContext.restore();
+    }
+    byId('emptyNotice').hidden = state.layers.length > 0;
+    byId('documentDimensions').textContent = `${state.width} × ${state.height} px`;
+    byId('exportButton').disabled = state.layers.length === 0;
+    fitCanvas();
+  }
+
+  function updateHistoryButtons() {
+    byId('undoButton').disabled = undoStack.length === 0;
+    byId('redoButton').disabled = redoStack.length === 0;
+  }
+
+  function createLayer(name, kind = 'paint', baseCanvas = null) {
+    const layerCanvas = document.createElement('canvas');
+    layerCanvas.width = state.width;
+    layerCanvas.height = state.height;
+    const layer = {
+      id: String(nextLayerId++),
+      name,
+      kind,
+      visible: true,
+      opacity: 1,
+      baseCanvas,
+      canvas: layerCanvas,
+      context: layerCanvas.getContext('2d'),
+      commands: [],
+    };
+    redrawLayer(layer);
+    return layer;
+  }
+
+  function redrawLayer(layer) {
+    layer.context.clearRect(0, 0, state.width, state.height);
+    if (layer.baseCanvas) layer.context.drawImage(layer.baseCanvas, 0, 0);
+    for (const command of layer.commands) drawCommand(layer.context, command);
+  }
+
+  function drawCommand(context, command) {
+    if (!command.points.length) return;
+    context.save();
+    context.globalCompositeOperation = command.tool === 'eraser' ? 'destination-out' : 'source-over';
+    context.strokeStyle = command.color;
+    context.fillStyle = command.color;
+    context.lineWidth = command.size;
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    context.beginPath();
+    context.moveTo(command.points[0].x, command.points[0].y);
+    if (command.points.length === 1) {
+      context.lineTo(command.points[0].x + 0.01, command.points[0].y + 0.01);
+    } else {
+      for (let i = 1; i < command.points.length; i++) {
+        context.lineTo(command.points[i].x, command.points[i].y);
+      }
+    }
+    context.stroke();
+    context.restore();
+  }
+
+  function insertLayer(layer, index) {
+    if (state.layers.includes(layer)) return;
+    state.layers.splice(Math.max(0, Math.min(index, state.layers.length)), 0, layer);
+  }
+
+  function removeLayer(layer) {
+    const index = state.layers.indexOf(layer);
+    if (index >= 0) state.layers.splice(index, 1);
+    return index;
+  }
+
+  function addLayer(layer) {
+    const previousActiveId = state.activeLayerId;
+    const index = state.layers.length;
+    insertLayer(layer, index);
+    state.activeLayerId = layer.id;
+    pushHistory({ type: 'layer-add', layer, index, previousActiveId });
+    refresh();
+    setStatus(`${layer.name} added.`);
+  }
+
+  function pushHistory(action) {
+    undoStack.push(action);
+    if (undoStack.length > HISTORY_LIMIT) undoStack.shift();
+    redoStack.length = 0;
+    updateHistoryButtons();
+  }
+
+  function applyHistory(action, direction) {
+    const undoing = direction === 'undo';
+    switch (action.type) {
+      case 'stroke': {
+        if (undoing) {
+          const index = action.layer.commands.lastIndexOf(action.command);
+          if (index >= 0) action.layer.commands.splice(index, 1);
+        } else {
+          action.layer.commands.push(action.command);
+        }
+        redrawLayer(action.layer);
+        break;
+      }
+      case 'layer-add':
+        if (undoing) {
+          removeLayer(action.layer);
+          state.activeLayerId = getLayer(action.previousActiveId)?.id || state.layers[state.layers.length - 1]?.id || null;
+        } else {
+          insertLayer(action.layer, action.index);
+          state.activeLayerId = action.layer.id;
+        }
+        break;
+      case 'layer-delete':
+        if (undoing) {
+          insertLayer(action.layer, action.index);
+          state.activeLayerId = getLayer(action.previousActiveId)?.id || action.layer.id;
+        } else {
+          removeLayer(action.layer);
+          state.activeLayerId = state.layers[state.layers.length - 1]?.id || null;
+        }
+        break;
+      case 'layer-move': {
+        const from = undoing ? action.to : action.from;
+        const to = undoing ? action.from : action.to;
+        const index = state.layers.indexOf(action.layer);
+        if (index >= 0) {
+          state.layers.splice(index, 1);
+          insertLayer(action.layer, to);
+        }
+        break;
+      }
+      case 'visibility':
+        action.layer.visible = undoing ? action.before : action.after;
+        break;
+      case 'opacity':
+        action.layer.opacity = undoing ? action.before : action.after;
+        break;
+      case 'rename':
+        action.layer.name = undoing ? action.before : action.after;
+        break;
+      default:
+        throw new Error(`Unknown history action: ${action.type}`);
+    }
+  }
+
+  function undo() {
+    const action = undoStack.pop();
+    if (!action) return;
+    applyHistory(action, 'undo');
+    redoStack.push(action);
+    refresh();
+    setStatus('Undid the last change.');
+  }
+
+  function redo() {
+    const action = redoStack.pop();
+    if (!action) return;
+    applyHistory(action, 'redo');
+    undoStack.push(action);
+    refresh();
+    setStatus('Restored the change.');
+  }
+
+  function refresh() {
+    renderComposite();
+    renderLayers();
+    updateActiveLayerControls();
+    updateHistoryButtons();
+  }
+
+  function selectLayer(id) {
+    if (!getLayer(id)) return;
+    state.activeLayerId = id;
+    refresh();
+  }
+
+  function renderLayers() {
+    layerList.replaceChildren();
+    const layers = [...state.layers].reverse();
+    for (const layer of layers) {
+      const index = state.layers.indexOf(layer);
+      const item = document.createElement('li');
+      item.className = `layer-item${layer.id === state.activeLayerId ? ' active' : ''}`;
+
+      const main = document.createElement('div');
+      main.className = 'layer-main';
+
+      const visibility = document.createElement('button');
+      visibility.type = 'button';
+      visibility.className = 'visibility-button';
+      visibility.textContent = layer.visible ? '◉' : '○';
+      visibility.title = layer.visible ? 'Hide layer' : 'Show layer';
+      visibility.setAttribute('aria-label', `${layer.visible ? 'Hide' : 'Show'} ${layer.name}`);
+      visibility.setAttribute('aria-pressed', String(layer.visible));
+      visibility.addEventListener('click', () => {
+        const before = layer.visible;
+        layer.visible = !before;
+        pushHistory({ type: 'visibility', layer, before, after: layer.visible });
+        refresh();
+      });
+
+      const select = document.createElement('button');
+      select.type = 'button';
+      select.className = 'layer-select';
+      select.textContent = layer.name;
+      select.title = `Select ${layer.name}`;
+      select.addEventListener('click', () => selectLayer(layer.id));
+
+      main.append(visibility, select);
+      item.append(main);
+
+      const actions = document.createElement('div');
+      actions.className = 'layer-actions';
+      for (const [label, delta, disabled] of [
+        ['Move layer up', 1, index === state.layers.length - 1],
+        ['Move layer down', -1, index === 0],
+      ]) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'layer-action';
+        button.textContent = delta > 0 ? '↑' : '↓';
+        button.title = label;
+        button.setAttribute('aria-label', label);
+        button.disabled = disabled;
+        button.addEventListener('click', () => moveLayer(layer, delta));
+        actions.append(button);
+      }
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'layer-action';
+      remove.textContent = '×';
+      remove.title = 'Delete layer';
+      remove.setAttribute('aria-label', `Delete ${layer.name}`);
+      remove.addEventListener('click', () => deleteLayer(layer));
+      actions.append(remove);
+      item.append(actions);
+      layerList.append(item);
+    }
+    byId('layerCount').textContent = String(state.layers.length);
+    byId('emptyLayers').hidden = state.layers.length > 0;
+  }
+
+  function updateActiveLayerControls() {
+    const layer = getActiveLayer();
+    const controls = byId('activeLayerControls');
+    controls.hidden = !layer;
+    if (layer) {
+      byId('layerOpacity').value = String(Math.round(layer.opacity * 100));
+      byId('layerOpacityValue').value = `${Math.round(layer.opacity * 100)}%`;
+      byId('layerOpacityValue').textContent = `${Math.round(layer.opacity * 100)}%`;
+    }
+  }
+
+  function moveLayer(layer, delta) {
+    const from = state.layers.indexOf(layer);
+    const to = from + delta;
+    if (from < 0 || to < 0 || to >= state.layers.length) return;
+    state.layers.splice(from, 1);
+    state.layers.splice(to, 0, layer);
+    pushHistory({ type: 'layer-move', layer, from, to });
+    refresh();
+    setStatus(`${layer.name} moved.`);
+  }
+
+  function deleteLayer(layer) {
+    const index = state.layers.indexOf(layer);
+    if (index < 0) return;
+    const previousActiveId = state.activeLayerId;
+    removeLayer(layer);
+    if (state.activeLayerId === layer.id) state.activeLayerId = state.layers[state.layers.length - 1]?.id || null;
+    pushHistory({ type: 'layer-delete', layer, index, previousActiveId });
+    refresh();
+    setStatus(`${layer.name} deleted. Undo is available.`);
+  }
+
+  function addPaintLayer() {
+    addLayer(createLayer(`Paint ${nextLayerId}`));
+  }
+
+  function setDocumentSize(width, height) {
+    state.width = width;
+    state.height = height;
+    canvas.width = width;
+    canvas.height = height;
+    renderComposite();
+  }
+
+  function decodeImage(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const image = new Image();
+      image.onload = () => {
+        URL.revokeObjectURL(url);
+        resolve(image);
+      };
+      image.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error(`Could not open "${file.name}". Try another image.`));
+      };
+      image.src = url;
+    });
+  }
+
+  async function importFiles(fileList) {
+    const files = Array.from(fileList).filter(file => file.type.startsWith('image/'));
+    if (!files.length) {
+      setStatus('Choose an image file to add.', true);
+      return;
+    }
+
+    for (const file of files) {
+      try {
+        const image = await decodeImage(file);
+        const firstImage = state.layers.length === 0;
+        if (firstImage) {
+          const scale = Math.min(1, MAX_DOCUMENT_SIDE / image.naturalWidth, MAX_DOCUMENT_SIDE / image.naturalHeight);
+          setDocumentSize(
+            Math.max(1, Math.round(image.naturalWidth * scale)),
+            Math.max(1, Math.round(image.naturalHeight * scale))
+          );
+        }
+
+        const baseCanvas = document.createElement('canvas');
+        baseCanvas.width = state.width;
+        baseCanvas.height = state.height;
+        const context = baseCanvas.getContext('2d');
+        const scale = Math.min(state.width / image.naturalWidth, state.height / image.naturalHeight, 1);
+        const width = Math.max(1, image.naturalWidth * scale);
+        const height = Math.max(1, image.naturalHeight * scale);
+        context.drawImage(image, (state.width - width) / 2, (state.height - height) / 2, width, height);
+
+        const name = file.name.replace(/\.[^.]+$/, '') || 'Image';
+        addLayer(createLayer(name, 'image', baseCanvas));
+        if (firstImage) addPaintLayer();
+      } catch (error) {
+        setStatus(error.message, true);
+      }
+    }
+    byId('imageFiles').value = '';
+  }
+
+  function pointFromEvent(event) {
+    const bounds = canvas.getBoundingClientRect();
+    return {
+      x: (event.clientX - bounds.left) * state.width / bounds.width,
+      y: (event.clientY - bounds.top) * state.height / bounds.height,
+    };
+  }
+
+  function drawSegment(layer, command, from, to) {
+    const context = layer.context;
+    context.save();
+    context.globalCompositeOperation = command.tool === 'eraser' ? 'destination-out' : 'source-over';
+    context.strokeStyle = command.color;
+    context.lineWidth = command.size;
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    context.beginPath();
+    context.moveTo(from.x, from.y);
+    context.lineTo(to.x, to.y);
+    context.stroke();
+    context.restore();
+  }
+
+  canvas.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || !state.layers.length) return;
+    const layer = getActiveLayer();
+    if (!layer) {
+      setStatus('Choose a layer or add a paint layer before drawing.', true);
+      return;
+    }
+    event.preventDefault();
+    canvas.setPointerCapture(event.pointerId);
+    const point = pointFromEvent(event);
+    const command = {
+      tool: state.tool,
+      color: state.color,
+      size: state.brushSize,
+      points: [point],
+    };
+    state.stroke = { layer, command };
+    drawCommand(layer.context, command);
+    renderComposite();
+  });
+
+  canvas.addEventListener('pointermove', event => {
+    if (!state.stroke) return;
+    const point = pointFromEvent(event);
+    const points = state.stroke.command.points;
+    drawSegment(state.stroke.layer, state.stroke.command, points[points.length - 1], point);
+    points.push(point);
+    renderComposite();
+  });
+
+  function finishStroke() {
+    if (!state.stroke) return;
+    const { layer, command } = state.stroke;
+    state.stroke = null;
+    layer.commands.push(command);
+    redrawLayer(layer);
+    pushHistory({ type: 'stroke', layer, command });
+    renderComposite();
+    setStatus(`${state.tool === 'brush' ? 'Brush' : 'Eraser'} stroke added.`);
+  }
+
+  canvas.addEventListener('pointerup', finishStroke);
+  canvas.addEventListener('pointercancel', finishStroke);
+
+  document.querySelectorAll('[data-tool]').forEach(button => {
+    button.addEventListener('click', () => {
+      state.tool = button.dataset.tool;
+      document.querySelectorAll('[data-tool]').forEach(toolButton => {
+        const selected = toolButton === button;
+        toolButton.classList.toggle('selected', selected);
+        toolButton.setAttribute('aria-pressed', String(selected));
+      });
+      canvas.classList.toggle('eraser-cursor', state.tool === 'eraser');
+    });
+  });
+
+  byId('brushSize').addEventListener('input', event => {
+    state.brushSize = Number(event.target.value);
+    byId('brushSizeValue').value = `${state.brushSize} px`;
+    byId('brushSizeValue').textContent = `${state.brushSize} px`;
+  });
+
+  byId('brushColor').addEventListener('input', event => {
+    state.color = event.target.value;
+    byId('brushColorValue').textContent = state.color.toUpperCase();
+  });
+
+  function beginOpacityEdit() {
+    const layer = getActiveLayer();
+    opacityStart = layer ? layer.opacity : null;
+    opacityLayerId = layer ? layer.id : null;
+  }
+
+  byId('layerOpacity').addEventListener('focus', beginOpacityEdit);
+  byId('layerOpacity').addEventListener('pointerdown', beginOpacityEdit);
+  byId('layerOpacity').addEventListener('input', event => {
+    const layer = getActiveLayer();
+    if (!layer) return;
+    if (opacityLayerId !== layer.id) beginOpacityEdit();
+    layer.opacity = Number(event.target.value) / 100;
+    byId('layerOpacityValue').value = `${event.target.value}%`;
+    byId('layerOpacityValue').textContent = `${event.target.value}%`;
+    renderComposite();
+  });
+  byId('layerOpacity').addEventListener('change', () => {
+    const layer = getLayer(opacityLayerId);
+    if (layer && opacityStart !== null && layer.opacity !== opacityStart) {
+      pushHistory({ type: 'opacity', layer, before: opacityStart, after: layer.opacity });
+    }
+    opacityStart = null;
+    opacityLayerId = null;
+  });
+
+  byId('undoButton').addEventListener('click', undo);
+  byId('redoButton').addEventListener('click', redo);
+  byId('addLayerButton').addEventListener('click', addPaintLayer);
+  byId('addLayerSmallButton').addEventListener('click', addPaintLayer);
+  byId('imageFiles').addEventListener('change', event => importFiles(event.target.files));
+
+  stage.addEventListener('dragover', event => {
+    event.preventDefault();
+    stage.classList.add('dragging');
+  });
+  stage.addEventListener('dragleave', () => stage.classList.remove('dragging'));
+  stage.addEventListener('drop', event => {
+    event.preventDefault();
+    stage.classList.remove('dragging');
+    importFiles(event.dataTransfer.files);
+  });
+
+  byId('exportButton').addEventListener('click', () => {
+    try {
+      const output = document.createElement('canvas');
+      output.width = state.width;
+      output.height = state.height;
+      const context = output.getContext('2d');
+      for (const layer of state.layers) {
+        if (!layer.visible) continue;
+        context.save();
+        context.globalAlpha = layer.opacity;
+        context.drawImage(layer.canvas, 0, 0);
+        context.restore();
+      }
+      output.toBlob(blob => {
+        if (!blob) {
+          setStatus('PNG export failed. Try a smaller image.', true);
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'imagepro-canvas.png';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setStatus('PNG exported.');
+      }, 'image/png');
+    } catch (error) {
+      setStatus(`PNG export failed: ${error.message}`, true);
+    }
+  });
+
+  document.addEventListener('keydown', event => {
+    const target = event.target;
+    const editingText = target instanceof HTMLElement &&
+      (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+      event.preventDefault();
+      if (event.shiftKey) redo();
+      else undo();
+      return;
+    }
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') {
+      event.preventDefault();
+      redo();
+      return;
+    }
+    if (editingText || event.ctrlKey || event.metaKey || event.altKey) return;
+    const key = event.key.toLowerCase();
+    if (key === 'b') byId('brushTool').click();
+    if (key === 'e') byId('eraserTool').click();
+  });
+
+  if ('ResizeObserver' in window) new ResizeObserver(fitCanvas).observe(stage);
+  window.addEventListener('resize', fitCanvas);
+  refresh();
+})();

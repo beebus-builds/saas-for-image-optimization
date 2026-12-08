@@ -2,9 +2,11 @@
 
 Compress (best effort to a target KB), resize, crop, convert, rotate, filter, border,
 watermark-erase, sharpen, upscale, meme maker, merge, background removal,
-image-info/palette, and OCR. Most edits run in your browser (Canvas API,
-no signup); URL/cloud imports and OCR download external resources, and an
-optional server-side **image API** is powered by Sharp for programmatic use.
+image-info/palette, and OCR. The separate canvas editor also supports image
+layers, brush/eraser painting, layer opacity/order, undo/redo, and PNG export.
+Most edits run in your browser (Canvas API, no signup); URL/cloud imports and
+OCR download external resources, and an optional server-side **image API** is
+powered by Sharp for programmatic use.
 Browser exports are JPEG, PNG, and WebP; animated GIFs are treated as still
 images. Background removal uses basic color/edge detection, not AI. Exact
 compression targets are not always possible, and the result will say when
@@ -35,7 +37,10 @@ self-serve paid SaaS: checkout and user accounts are not implemented.
 ## Project structure
 
 ```
-public/index.html   The whole frontend (SPA + 15 canvas tools, PWA)
+public/index.html   Main SPA with the 15 image tools
+public/editor.html  Layered canvas editor workspace
+public/editor.js    Canvas editing, layer stack, and history
+public/editor.css   Canvas editor layout and responsive styles
 public/sw.js        Service worker (cache-first static + CDN, bump CACHE on UI changes)
 public/manifest.json
 server/app.js       Express app (routes, auth, quotas, security headers)

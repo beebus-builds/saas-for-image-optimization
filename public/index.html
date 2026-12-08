@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#f4f2ec">
-<meta name="description" content="Everyday image tools in your browser: compress, resize, crop, convert, filter and inspect common image formats. No signup; optional URL import.">
+<meta name="description" content="Free browser-based image tools and a layered canvas editor for painting and image edits.">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon-192.svg" type="image/svg+xml">
 <title>ImagePro — straightforward image tools</title>
@@ -191,6 +191,8 @@ header{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:no
 header nav a,header nav button{border-radius:6px;color:var(--text2);padding:8px 14px}
 header nav a:hover,header nav button:hover{color:var(--text);background:var(--surface2)}
 header nav a.active{background:transparent;color:var(--accent);box-shadow:inset 0 -2px var(--accent);border-radius:0}
+.editor-callout{display:inline-block;margin-left:16px;color:var(--accent);font-size:.9rem;font-weight:600}
+.editor-callout:hover{color:var(--accent-warm)}
 .page{padding-top:40px}
 .page.active{animation:none}
 .container{max-width:1120px}
@@ -255,6 +257,7 @@ footer{color:var(--text3);border-top:1px solid #dedbd2}
 @media(max-width:640px){
   .hero{padding:48px 0 28px}
   .hero h1{font-size:2.55rem}
+  .editor-callout{display:block;margin:14px 0 0}
   .features{grid-template-columns:1fr}
   .tool-section{padding:16px 12px}
   .tool-tab{padding:8px 10px}
@@ -273,6 +276,7 @@ footer{color:var(--text3);border-top:1px solid #dedbd2}
   <nav id="nav">
     <a href="#" data-page="home">Home</a>
     <a href="#" data-page="tools">Tools</a>
+    <a href="/editor.html">Canvas editor</a>
     <a href="#" data-page="pricing">Pricing</a>
   </nav>
 </header>
@@ -284,6 +288,7 @@ footer{color:var(--text3);border-top:1px solid #dedbd2}
       <h1>Image editing, minus the fuss.</h1>
       <p>Resize, compress, convert and tidy up images in one place. Most edits happen right in your browser, so your files stay on your device.</p>
       <button class="btn btn-accent" id="heroCTA">Open the tools</button>
+      <a class="editor-callout" href="/editor.html">Try the canvas editor →</a>
     </div>
     <div class="features">
       <div class="feature"><h3>Compress</h3><p>Reduce file size; very small targets may not always be reachable.</p></div>

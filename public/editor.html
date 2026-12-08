@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f2ec">
+  <meta name="description" content="A free browser-based canvas editor with layers, brush and eraser tools.">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icon-192.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/editor.css">
+  <script src="/editor.js" defer></script>
+  <title>Canvas editor — ImagePro</title>
+</head>
+<body>
+  <header class="editor-header">
+    <a class="brand" href="/">ImagePro</a>
+    <div class="editor-title">
+      <strong>Canvas editor</strong>
+      <span>First tools</span>
+    </div>
+    <div class="header-actions">
+      <a class="back-link" href="/">Image tools</a>
+      <label class="button button-outline" for="imageFiles">Open image</label>
+      <input id="imageFiles" type="file" accept="image/*" multiple hidden>
+      <button id="exportButton" class="button button-primary" type="button" disabled>Export PNG</button>
+    </div>
+  </header>
+
+  <main class="editor-layout">
+    <aside class="panel tools-panel" aria-label="Painting tools">
+      <div class="panel-heading">
+        <p class="eyebrow">TOOLS</p>
+        <h1>Paint</h1>
+      </div>
+
+      <div class="tool-buttons" role="group" aria-label="Choose a painting tool">
+        <button id="brushTool" class="tool-button selected" type="button" data-tool="brush" aria-pressed="true" title="Brush (B)">
+          <span aria-hidden="true">✎</span><span>Brush</span>
+        </button>
+        <button id="eraserTool" class="tool-button" type="button" data-tool="eraser" aria-pressed="false" title="Eraser (E)">
+          <span aria-hidden="true">⌫</span><span>Eraser</span>
+        </button>
+      </div>
+
+      <label class="control-label" for="brushSize">Brush size <output id="brushSizeValue">24 px</output></label>
+      <input id="brushSize" class="range-control" type="range" min="1" max="160" value="24">
+
+      <label class="control-label" for="brushColor">Color</label>
+      <div class="color-control">
+        <input id="brushColor" type="color" value="#b96b4a" aria-label="Brush color">
+        <span id="brushColorValue">#B96B4A</span>
+      </div>
+
+      <div class="panel-divider"></div>
+      <div class="history-buttons">
+        <button id="undoButton" class="button button-outline" type="button" disabled>Undo</button>
+        <button id="redoButton" class="button button-outline" type="button" disabled>Redo</button>
+      </div>
+      <p class="shortcut-note">Shortcuts: B brush · E eraser · Ctrl/Cmd+Z undo</p>
+    </aside>
+
+    <section class="canvas-panel" aria-label="Canvas workspace">
+      <div class="canvas-toolbar">
+        <div>
+          <p class="eyebrow">DOCUMENT</p>
+          <strong id="documentDimensions">1200 × 800 px</strong>
+        </div>
+        <button id="addLayerButton" class="button button-outline" type="button">＋ Paint layer</button>
+      </div>
+      <div id="canvasStage" class="canvas-stage">
+        <canvas id="documentCanvas" width="1200" height="800" aria-label="Image editing canvas"></canvas>
+        <div id="emptyNotice" class="empty-notice">
+          <strong>Start with an image</strong>
+          <span>Open an image above, or drop one onto this canvas.</span>
+        </div>
+      </div>
+      <p id="statusMessage" class="status-message" role="status" aria-live="polite">Ready when you are.</p>
+    </section>
+
+    <aside class="panel layers-panel" aria-label="Layer controls">
+      <div class="layers-heading">
+        <div>
+          <p class="eyebrow">DOCUMENT</p>
+          <h2>Layers <span id="layerCount" class="count-badge">0</span></h2>
+        </div>
+        <button id="addLayerSmallButton" class="icon-button" type="button" aria-label="Add paint layer" title="Add paint layer">＋</button>
+      </div>
+
+      <div id="activeLayerControls" class="active-layer-controls" hidden>
+        <label class="control-label" for="layerOpacity">Opacity <output id="layerOpacityValue">100%</output></label>
+        <input id="layerOpacity" class="range-control" type="range" min="0" max="100" value="100">
+      </div>
+
+      <ol id="layerList" class="layer-list" aria-label="Layer stack"></ol>
+      <p id="emptyLayers" class="empty-layers">Your image and paint layers will show up here.</p>
+      <p class="layer-help">Top layers appear above lower layers. Use the arrows to change the order.</p>
+    </aside>
+  </main>
+</body>
+</html>

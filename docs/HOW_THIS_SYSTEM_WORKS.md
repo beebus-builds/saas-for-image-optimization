@@ -33,7 +33,9 @@ with Node's watch mode. On Windows, `start.bat` is also available.
 
 | Path | Responsibility |
 |---|---|
-| `public/index.html` | Single-page UI, browser image workflows, presets, saved projects |
+| `public/index.html` | Main single-page UI, browser image workflows, presets, saved projects |
+| `public/editor.html` | Separate layered canvas-editor workspace |
+| `public/editor.js`, `public/editor.css` | Canvas editing, layer stack, history, and editor styling |
 | `public/sw.js` | PWA service worker and static-asset/CDN caching |
 | `public/manifest.json`, `public/icon-*.svg` | Installable-app metadata and icons |
 | `server/app.js` | Express routes, API authentication, quotas, static-file serving |
@@ -82,6 +84,19 @@ Additional workflow behavior:
 Background removal is a basic color/edge heuristic, not AI segmentation.
 Watermark removal is also an image-editing heuristic and cannot reconstruct
 underlying pixels reliably. Neither tool guarantees professional results.
+
+## Layered canvas editor
+
+The separate Canvas editor is the first step toward a fuller free image editor.
+It currently supports opening multiple images as layers, adding transparent
+paint layers, selecting/hiding/reordering/deleting layers, adjusting layer
+opacity, brush and eraser strokes, undo/redo, and flattened PNG export.
+Documents and edits remain in the current browser session; editable project
+files are not implemented yet.
+
+Text, shapes, transforms, selections, masks, and advanced adjustment layers
+are planned follow-on work, not current features. The initial editor is a
+focused foundation rather than a Photoshop-parity claim.
 
 ## Image API
 
