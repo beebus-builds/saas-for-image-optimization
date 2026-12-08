@@ -170,6 +170,8 @@ footer{margin-top:auto;padding:24px 28px;text-align:center;font-size:.8rem;color
 .mt-2{margin-top:12px}
 .gap-sm{gap:6px}
 .truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.preset-bar{margin:0 0 16px;padding:14px 16px;background:linear-gradient(135deg,rgba(124,108,240,.07),rgba(240,160,108,.03));border:1px solid rgba(124,108,240,.12);border-radius:var(--radius)}
+.preset-bar select{min-width:170px}
 
 /* Responsive */
 @media(max-width:640px){
@@ -284,6 +286,16 @@ footer{margin-top:auto;padding:24px 28px;text-align:center;font-size:.8rem;color
     </div>
 
     <div class="tool-section">
+      <!-- Optimization presets -->
+      <div class="preset-bar flex">
+        <span class="tool-label">&#x2728; Preset:</span>
+        <select id="presetSelect" title="Choose an optimization preset"></select>
+        <button class="btn btn-accent btn-sm" id="applyPresetBtn">Apply Preset</button>
+        <input type="text" id="presetName" placeholder="Custom preset name" style="width:180px">
+        <button class="btn btn-outline btn-sm" id="savePresetBtn">Save current settings</button>
+        <button class="btn btn-outline btn-sm" id="deletePresetBtn" disabled>Delete</button>
+      </div>
+
       <!-- Dropzone (shared) -->
       <div id="dropzone">
         <div class="dz-icon">&#x1F4C2;</div>
@@ -526,6 +538,46 @@ footer{margin-top:auto;padding:24px 28px;text-align:center;font-size:.8rem;color
 let activeTool = 'compress';
 let items = [];
 let idCounter = 0;
+let activePreset = null;
+const CUSTOM_PRESETS_KEY = 'imagepro_custom_presets';
+
+const BUILTIN_PRESETS = [
+  {
+    id: 'builtin-web',
+    name: 'Web optimized',
+    custom: false,
+    steps: [
+      { tool: 'resize', settings: { resW: '1600', resH: '0', resKeepRatio: true } },
+      { tool: 'convert', settings: { convFormat: 'webp', convQuality: '85' } },
+    ],
+  },
+  {
+    id: 'builtin-social',
+    name: 'Social 1080',
+    custom: false,
+    steps: [
+      { tool: 'resize', settings: { resW: '1080', resH: '0', resKeepRatio: true } },
+      { tool: 'convert', settings: { convFormat: 'jpeg', convQuality: '85' } },
+    ],
+  },
+  {
+    id: 'builtin-product',
+    name: 'Product image',
+    custom: false,
+    steps: [
+      { tool: 'resize', settings: { resW: '2000', resH: '0', resKeepRatio: true } },
+      { tool: 'convert', settings: { convFormat: 'png', convQuality: '100' } },
+    ],
+  },
+  {
+    id: 'builtin-small',
+    name: 'Under 200 KB',
+    custom: false,
+    steps: [
+      { tool: 'compress', settings: { cmpTarget: '200', cmpKeepPng: false } },
+    ],
+  },
+];
 
 // ─── Page navigation ────────────────────────────────────
 function showPage(name) {
@@ -596,7 +648,7 @@ async function processZip(zipFile) {
 
 function addItem(file, sourceZip) {
   const id = ++idCounter;
-  const item = { id, file, name: file.name, status: 'pending', origSize: file.size, finalSize: null, origUrl: null, finalBlob: null, finalUrl: null, sourceZip: sourceZip || null, history: [] };
+  const item = { id, file, name: file.name, status: 'pending', origSize: file.size, finalSize: null, origUrl: null, finalBlob: null, finalUrl: null, sourceZip: sourceZip || null, history: [], preset: activePreset };
   items.push(item);
   renderCard(item);
   // Queue for sequential processing
@@ -683,23 +735,27 @@ async function processItem(item) {
     item.origUrl = URL.createObjectURL(item.file);
 
     let result;
-    switch (activeTool) {
-      case 'compress':  result = await processCompress(item, img); break;
-      case 'resize':    result = await processResize(item, img); break;
-      case 'crop':      result = await processCrop(item, img); break;
-      case 'convert':   result = await processConvert(item, img); break;
-      case 'rotate':    result = await processRotate(item, img); break;
-      case 'filters':   result = await processFilters(item, img); break;
-      case 'border':    result = await processBorder(item, img); break;
-      case 'watermark': result = await processWatermark(item, img); break;
-      case 'sharpen':   result = await processSharpen(item, img); break;
-      case 'upscale':   result = await processUpscale(item, img); break;
-      case 'meme':      result = await processMeme(item, img); break;
-      case 'info':      result = await processInfo(item, img); break;
-      case 'merge':     result = await processMerge(item, img); break;
-      case 'removebg':  result = await processRemoveBg(item, img); break;
-      case 'ocr':       result = await processOcr(item, img); break;
-      default:          result = await processCompress(item, img);
+    if (item.preset) {
+      result = await processPreset(item, img, item.preset);
+    } else {
+      switch (activeTool) {
+        case 'compress':  result = await processCompress(item, img); break;
+        case 'resize':    result = await processResize(item, img); break;
+        case 'crop':      result = await processCrop(item, img); break;
+        case 'convert':   result = await processConvert(item, img); break;
+        case 'rotate':    result = await processRotate(item, img); break;
+        case 'filters':   result = await processFilters(item, img); break;
+        case 'border':    result = await processBorder(item, img); break;
+        case 'watermark': result = await processWatermark(item, img); break;
+        case 'sharpen':   result = await processSharpen(item, img); break;
+        case 'upscale':   result = await processUpscale(item, img); break;
+        case 'meme':      result = await processMeme(item, img); break;
+        case 'info':      result = await processInfo(item, img); break;
+        case 'merge':     result = await processMerge(item, img); break;
+        case 'removebg':  result = await processRemoveBg(item, img); break;
+        case 'ocr':       result = await processOcr(item, img); break;
+        default:          result = await processCompress(item, img);
+      }
     }
 
     item.finalBlob = result.blob;
@@ -712,6 +768,190 @@ async function processItem(item) {
     updateCard(item, 'err', e.message);
   }
 }
+
+// ─── Optimization presets ─────────────────────────────────────────
+function loadCustomPresets() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CUSTOM_PRESETS_KEY) || '[]');
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCustomPresets(presets) {
+  localStorage.setItem(CUSTOM_PRESETS_KEY, JSON.stringify(presets));
+}
+
+function getAllPresets() {
+  return [...BUILTIN_PRESETS, ...loadCustomPresets()];
+}
+
+function getSelectedPreset() {
+  const id = document.getElementById('presetSelect').value;
+  return getAllPresets().find(preset => preset.id === id) || null;
+}
+
+function updatePresetSelect(selectedId) {
+  const select = document.getElementById('presetSelect');
+  const custom = loadCustomPresets();
+  select.innerHTML =
+    `<optgroup label="Built-in">${BUILTIN_PRESETS.map(preset =>
+      `<option value="${esc(preset.id)}">${esc(preset.name)}</option>`).join('')}</optgroup>` +
+    (custom.length ? `<optgroup label="My presets">${custom.map(preset =>
+      `<option value="${esc(preset.id)}">${esc(preset.name)}</option>`).join('')}</optgroup>` : '');
+  if (selectedId && getAllPresets().some(preset => preset.id === selectedId)) select.value = selectedId;
+  const preset = getSelectedPreset();
+  document.getElementById('deletePresetBtn').disabled = !preset || !preset.custom;
+}
+
+function capturePresetSettings() {
+  const controls = {};
+  document.querySelectorAll('.tool-section input[id], .tool-section select[id]').forEach(el => {
+    if (!el.id) return;
+    if (el.type === 'checkbox' || el.type === 'radio') controls[el.id] = { checked: el.checked };
+    else controls[el.id] = { value: el.value };
+  });
+  const checkedRotation = document.querySelector('input[name="rot"]:checked');
+  if (checkedRotation) controls.rot = { checkedValue: checkedRotation.value };
+  const cropAspect = document.querySelector('.crop-ar.active')?.dataset.ar || 'free';
+  return { tool: activeTool, controls, cropAspect };
+}
+
+function restorePresetSettings(preset) {
+  if (!preset?.controls) return;
+  for (const [id, state] of Object.entries(preset.controls)) {
+    if (id === 'rot' && state.checkedValue) {
+      document.querySelectorAll('input[name="rot"]').forEach(el => {
+        el.checked = el.value === state.checkedValue;
+      });
+      continue;
+    }
+    const el = document.getElementById(id);
+    if (!el) continue;
+    if (Object.prototype.hasOwnProperty.call(state, 'checked')) el.checked = !!state.checked;
+    if (Object.prototype.hasOwnProperty.call(state, 'value')) el.value = state.value;
+  }
+  document.querySelectorAll('.crop-ar').forEach(btn =>
+    btn.classList.toggle('active', btn.dataset.ar === (preset.cropAspect || 'free')));
+  const tab = document.querySelector(`.tool-tab[data-tool="${preset.tool}"]`);
+  if (tab) tab.click();
+}
+
+function applyPresetStepSettings(settings) {
+  if (!settings) return;
+  for (const [id, value] of Object.entries(settings)) {
+    if (id === 'rot') {
+      document.querySelectorAll('input[name="rot"]').forEach(el => {
+        el.checked = el.value === String(value);
+      });
+      continue;
+    }
+    const el = document.getElementById(id);
+    if (!el) continue;
+    if (typeof value === 'boolean') el.checked = value;
+    else el.value = String(value);
+  }
+  ['fltGray','fltSepia','fltBlur','fltBright','fltContrast','fltSat'].forEach(id => {
+    const el = document.getElementById(id);
+    const v = document.getElementById(id + 'V');
+    if (el && v) v.textContent = id === 'fltBlur' ? el.value + 'px' : el.value + (id === 'fltSat' || id === 'fltGray' || id === 'fltSepia' || id === 'fltBright' || id === 'fltContrast' ? '%' : '');
+  });
+}
+
+async function processPreset(item, img, preset) {
+  let currentFile = item.file;
+  let currentImg = img;
+  let lastResult = null;
+
+  for (const step of preset.steps || []) {
+    applyPresetStepSettings(step.settings);
+    const tempItem = { ...item, file: currentFile };
+    switch (step.tool) {
+      case 'compress': lastResult = await processCompress(tempItem, currentImg); break;
+      case 'resize': lastResult = await processResize(tempItem, currentImg); break;
+      case 'crop': lastResult = await processCrop(tempItem, currentImg); break;
+      case 'convert': lastResult = await processConvert(tempItem, currentImg); break;
+      case 'rotate': lastResult = await processRotate(tempItem, currentImg); break;
+      case 'filters': lastResult = await processFilters(tempItem, currentImg); break;
+      case 'border': lastResult = await processBorder(tempItem, currentImg); break;
+      case 'watermark': lastResult = await processWatermark(tempItem, currentImg); break;
+      case 'sharpen': lastResult = await processSharpen(tempItem, currentImg); break;
+      case 'upscale': lastResult = await processUpscale(tempItem, currentImg); break;
+      case 'meme': lastResult = await processMeme(tempItem, currentImg); break;
+      default: throw new Error('Unsupported preset step: ' + step.tool);
+    }
+    if (!lastResult?.blob) throw new Error('Preset step failed: ' + step.tool);
+    currentFile = new File([lastResult.blob], item.name, { type: lastResult.blob.type });
+    currentImg = await loadImage(currentFile);
+  }
+  if (!lastResult) throw new Error('Preset is empty');
+  return lastResult;
+}
+
+document.getElementById('applyPresetBtn').addEventListener('click', () => {
+  const preset = getSelectedPreset();
+  if (!preset) { toast('Select a preset'); return; }
+  activePreset = preset;
+  if (preset.custom) restorePresetSettings(preset);
+  else {
+    const lastStep = preset.steps[preset.steps.length - 1];
+    if (lastStep) {
+      applyPresetStepSettings(lastStep.settings);
+      const tab = document.querySelector(`.tool-tab[data-tool="${lastStep.tool}"]`);
+      if (tab) tab.click();
+    }
+  }
+  if (!items.length) { toast(`Preset "${preset.name}" ready`); return; }
+  items.forEach(item => { item.preset = preset; });
+  processSequential(items.slice());
+  toast(`Applying "${preset.name}" to ${items.length} images`);
+});
+
+document.getElementById('savePresetBtn').addEventListener('click', () => {
+  const name = document.getElementById('presetName').value.trim();
+  if (!name) { toast('Enter a preset name'); return; }
+  const snapshot = capturePresetSettings();
+  const preset = {
+    id: 'custom-' + Date.now(),
+    name,
+    custom: true,
+    tool: snapshot.tool,
+    controls: snapshot.controls,
+    cropAspect: snapshot.cropAspect,
+    steps: [{ tool: snapshot.tool, settings: {} }],
+  };
+  preset.steps[0].settings = Object.fromEntries(
+    Object.entries(snapshot.controls).map(([id, state]) => [id, Object.prototype.hasOwnProperty.call(state, 'checked') ? state.checked : state.value])
+  );
+  if (preset.tool === 'rotate') {
+    preset.steps[0].settings.rot = document.querySelector('input[name="rot"]:checked')?.value || '90';
+  }
+  const custom = loadCustomPresets();
+  const existing = custom.findIndex(item => item.name.toLowerCase() === name.toLowerCase());
+  if (existing >= 0) custom[existing] = preset;
+  else custom.push(preset);
+  saveCustomPresets(custom);
+  updatePresetSelect(preset.id);
+  document.getElementById('presetName').value = '';
+  toast(existing >= 0 ? 'Preset updated' : 'Preset saved');
+});
+
+document.getElementById('deletePresetBtn').addEventListener('click', () => {
+  const preset = getSelectedPreset();
+  if (!preset || !preset.custom) return;
+  const custom = loadCustomPresets().filter(item => item.id !== preset.id);
+  saveCustomPresets(custom);
+  updatePresetSelect();
+  toast('Preset deleted');
+});
+
+document.getElementById('presetSelect').addEventListener('change', () => {
+  const preset = getSelectedPreset();
+  document.getElementById('deletePresetBtn').disabled = !preset || !preset.custom;
+});
+
+updatePresetSelect();
 
 // ─── Tool: Compress ──────────────────────────────────────
 async function processCompress(item, img) {
@@ -1620,7 +1860,10 @@ function openDropboxChooser() {
 }
 document.getElementById('reprocessAllBtn').addEventListener('click', () => {
   if (!items.length) return;
+  const preset = getSelectedPreset();
+  activePreset = preset;
   for (const item of items) {
+    item.preset = preset || null;
     if (item.origUrl) URL.revokeObjectURL(item.origUrl);
     if (item.finalUrl) URL.revokeObjectURL(item.finalUrl);
     item.finalBlob = null; item.finalSize = null; item.finalUrl = null; item.status = 'pending';
@@ -1640,6 +1883,13 @@ document.getElementById('reprocessAllBtn').addEventListener('click', () => {
 
 document.getElementById('applyAllBtn').addEventListener('click', () => {
   if (!items.length) { toast('No items'); return; }
+  const preset = getSelectedPreset();
+  activePreset = preset;
+  if (preset) {
+    items.forEach(item => { item.preset = preset; });
+  } else {
+    items.forEach(item => { item.preset = null; });
+  }
   processSequential(items.slice());
   toast('Re-applying to ' + items.length + ' images');
 });

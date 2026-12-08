@@ -16,6 +16,15 @@ test('inline frontend script parses without SyntaxError', () => {
   }
 });
 
+test('frontend includes reusable optimization preset controls', () => {
+  const html = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8');
+  assert.match(html, /id="presetSelect"/);
+  assert.match(html, /id="applyPresetBtn"/);
+  assert.match(html, /id="savePresetBtn"/);
+  assert.match(html, /BUILTIN_PRESETS/);
+  assert.match(html, /imagepro_custom_presets/);
+});
+
 test('service worker parses and precaches only files that exist', () => {
   const sw = fs.readFileSync(path.join(PUB, 'sw.js'), 'utf8');
   assert.doesNotThrow(() => new vm.Script(sw));
