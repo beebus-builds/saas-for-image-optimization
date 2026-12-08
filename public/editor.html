@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f2ec">
-  <meta name="description" content="A free browser-based canvas editor with layers, brush and eraser tools.">
+  <meta name="description" content="A free browser-based canvas editor with layers, painting, text and shape tools.">
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" href="/icon-192.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/editor.css">
@@ -16,7 +16,7 @@
     <a class="brand" href="/">ImagePro</a>
     <div class="editor-title">
       <strong>Canvas editor</strong>
-      <span>First tools</span>
+      <span>Text &amp; shapes</span>
     </div>
     <div class="header-actions">
       <a class="back-link" href="/">Image tools</a>
@@ -27,23 +27,50 @@
   </header>
 
   <main class="editor-layout">
-    <aside class="panel tools-panel" aria-label="Painting tools">
+    <aside class="panel tools-panel" aria-label="Editing tools">
       <div class="panel-heading">
         <p class="eyebrow">TOOLS</p>
-        <h1>Paint</h1>
+        <h1>Edit</h1>
       </div>
 
-      <div class="tool-buttons" role="group" aria-label="Choose a painting tool">
+      <div class="tool-buttons" role="group" aria-label="Choose an editing tool">
         <button id="brushTool" class="tool-button selected" type="button" data-tool="brush" aria-pressed="true" title="Brush (B)">
           <span aria-hidden="true">✎</span><span>Brush</span>
         </button>
         <button id="eraserTool" class="tool-button" type="button" data-tool="eraser" aria-pressed="false" title="Eraser (E)">
           <span aria-hidden="true">⌫</span><span>Eraser</span>
         </button>
+        <button id="textTool" class="tool-button" type="button" data-tool="text" aria-pressed="false" title="Text (T)">
+          <span aria-hidden="true">T</span><span>Text</span>
+        </button>
+        <button id="rectangleTool" class="tool-button" type="button" data-tool="rectangle" aria-pressed="false" title="Rectangle (R)">
+          <span aria-hidden="true">□</span><span>Rectangle</span>
+        </button>
+        <button id="ellipseTool" class="tool-button" type="button" data-tool="ellipse" aria-pressed="false" title="Ellipse (O)">
+          <span aria-hidden="true">○</span><span>Ellipse</span>
+        </button>
       </div>
 
-      <label class="control-label" for="brushSize">Brush size <output id="brushSizeValue">24 px</output></label>
-      <input id="brushSize" class="range-control" type="range" min="1" max="160" value="24">
+      <div id="textControls" class="tool-options" hidden>
+        <label class="control-label" for="textContent">Text</label>
+        <input id="textContent" class="text-input" type="text" maxlength="120" placeholder="Type something">
+        <label class="control-label" for="textSize">Font size</label>
+        <input id="textSize" class="number-input" type="number" min="8" max="240" value="48">
+        <p class="option-hint">Click the canvas to place it on a new layer.</p>
+      </div>
+
+      <div id="shapeControls" class="tool-options" hidden>
+        <label class="control-label" for="shapeStyle">Shape style</label>
+        <select id="shapeStyle" class="select-input">
+          <option value="outline">Outline</option>
+          <option value="filled">Filled</option>
+        </select>
+      </div>
+
+      <div id="brushSizeControls">
+        <label class="control-label" for="brushSize"><span id="brushSizeLabel">Brush size</span><output id="brushSizeValue">24 px</output></label>
+        <input id="brushSize" class="range-control" type="range" min="1" max="160" value="24">
+      </div>
 
       <label class="control-label" for="brushColor">Color</label>
       <div class="color-control">
@@ -56,7 +83,7 @@
         <button id="undoButton" class="button button-outline" type="button" disabled>Undo</button>
         <button id="redoButton" class="button button-outline" type="button" disabled>Redo</button>
       </div>
-      <p class="shortcut-note">Shortcuts: B brush · E eraser · Ctrl/Cmd+Z undo</p>
+      <p class="shortcut-note">Shortcuts: B brush · E eraser · T text · R rectangle · O ellipse · Ctrl/Cmd+Z undo</p>
     </aside>
 
     <section class="canvas-panel" aria-label="Canvas workspace">

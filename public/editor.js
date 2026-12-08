@@ -22,6 +22,7 @@
     tool: 'brush',
     brushSize: 24,
     color: '#b96b4a',
+    textSize: 48,
     stroke: null,
   };
 
@@ -95,8 +96,38 @@
   }
 
   function drawCommand(context, command) {
-    if (!command.points.length) return;
     context.save();
+    if (command.type === 'text') {
+      context.fillStyle = command.color;
+      context.font = `${command.fontSize}px sans-serif`;
+      context.textBaseline = 'top';
+      context.fillText(command.text, command.x, command.y);
+      context.restore();
+      return;
+    }
+    if (command.type === 'shape') {
+      const left = Math.min(command.start.x, command.end.x);
+      const top = Math.min(command.start.y, command.end.y);
+      const width = Math.max(1, Math.abs(command.end.x - command.start.x));
+      const height = Math.max(1, Math.abs(command.end.y - command.start.y));
+      context.strokeStyle = command.color;
+      context.fillStyle = command.color;
+      context.lineWidth = command.size;
+      context.beginPath();
+      if (command.shape === 'rectangle') {
+        context.rect(left, top, width, height);
+      } else {
+        context.ellipse(left + width / 2, top + height / 2, width / 2, height / 2, 0, 0, Math.PI * 2);
+      }
+      if (command.style === 'filled') context.fill();
+      else context.stroke();
+      context.restore();
+      return;
+    }
+    if (!command.points || !command.points.length) {
+      context.restore();
+      return;
+    }
     context.globalCompositeOperation = command.tool === 'eraser' ? 'destination-out' : 'source-over';
     context.strokeStyle = command.color;
     context.fillStyle = command.color;
@@ -419,8 +450,50 @@
     context.restore();
   }
 
+  function placeText(point) {
+    const text = byId('textContent').value.trim();
+    if (!text) {
+      setStatus('Type some text before placing it.', true);
+      byId('textContent').focus();
+      return;
+    }
+    const layer = createLayer(`Text: ${text.slice(0, 24)}`, 'text');
+    layer.commands.push({
+      type: 'text',
+      text,
+      x: point.x,
+      y: point.y,
+      color: state.color,
+      fontSize: state.textSize,
+    });
+    redrawLayer(layer);
+    addLayer(layer);
+  }
+
   canvas.addEventListener('pointerdown', event => {
-    if (event.button !== 0 || !state.layers.length) return;
+    if (event.button !== 0) return;
+    const point = pointFromEvent(event);
+    if (state.tool === 'text') {
+      placeText(point);
+      return;
+    }
+    if (state.tool === 'rectangle' || state.tool === 'ellipse') {
+      event.preventDefault();
+      canvas.setPointerCapture(event.pointerId);
+      state.stroke = {
+        command: {
+          type: 'shape',
+          shape: state.tool,
+          start: point,
+          end: point,
+          color: state.color,
+          size: state.brushSize,
+          style: byId('shapeStyle').value,
+        },
+      };
+      return;
+    }
+    if (!state.layers.length) return;
     const layer = getActiveLayer();
     if (!layer) {
       setStatus('Choose a layer or add a paint layer before drawing.', true);
@@ -428,7 +501,6 @@
     }
     event.preventDefault();
     canvas.setPointerCapture(event.pointerId);
-    const point = pointFromEvent(event);
     const command = {
       tool: state.tool,
       color: state.color,
@@ -443,6 +515,12 @@
   canvas.addEventListener('pointermove', event => {
     if (!state.stroke) return;
     const point = pointFromEvent(event);
+    if (state.stroke.command.type === 'shape') {
+      state.stroke.command.end = point;
+      renderComposite();
+      drawCommand(canvasContext, state.stroke.command);
+      return;
+    }
     const points = state.stroke.command.points;
     drawSegment(state.stroke.layer, state.stroke.command, points[points.length - 1], point);
     points.push(point);
@@ -453,6 +531,14 @@
     if (!state.stroke) return;
     const { layer, command } = state.stroke;
     state.stroke = null;
+    if (command.type === 'shape') {
+      const name = command.shape === 'rectangle' ? 'Rectangle' : 'Ellipse';
+      const shapeLayer = createLayer(`${name} ${nextLayerId}`, 'shape');
+      shapeLayer.commands.push(command);
+      redrawLayer(shapeLayer);
+      addLayer(shapeLayer);
+      return;
+    }
     layer.commands.push(command);
     redrawLayer(layer);
     pushHistory({ type: 'stroke', layer, command });
@@ -472,6 +558,12 @@
         toolButton.setAttribute('aria-pressed', String(selected));
       });
       canvas.classList.toggle('eraser-cursor', state.tool === 'eraser');
+      canvas.classList.toggle('text-cursor', state.tool === 'text');
+      byId('textControls').hidden = state.tool !== 'text';
+      byId('shapeControls').hidden = state.tool !== 'rectangle' && state.tool !== 'ellipse';
+      byId('brushSizeControls').hidden = state.tool === 'text';
+      byId('brushSizeLabel').textContent =
+        state.tool === 'rectangle' || state.tool === 'ellipse' ? 'Stroke width' : 'Brush size';
     });
   });
 
@@ -484,6 +576,12 @@
   byId('brushColor').addEventListener('input', event => {
     state.color = event.target.value;
     byId('brushColorValue').textContent = state.color.toUpperCase();
+  });
+
+  byId('textSize').addEventListener('change', event => {
+    const size = Number(event.target.value);
+    state.textSize = Number.isFinite(size) ? Math.max(8, Math.min(240, size)) : 48;
+    event.target.value = String(state.textSize);
   });
 
   function beginOpacityEdit() {
@@ -579,6 +677,9 @@
     const key = event.key.toLowerCase();
     if (key === 'b') byId('brushTool').click();
     if (key === 'e') byId('eraserTool').click();
+    if (key === 't') byId('textTool').click();
+    if (key === 'r') byId('rectangleTool').click();
+    if (key === 'o') byId('ellipseTool').click();
   });
 
   if ('ResizeObserver' in window) new ResizeObserver(fitCanvas).observe(stage);

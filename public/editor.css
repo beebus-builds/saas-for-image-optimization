@@ -138,7 +138,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   letter-spacing: .1em;
 }
 
-.tool-buttons { display: grid; gap: 8px; margin-bottom: 24px; }
+.tool-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 24px; }
 
 .tool-button {
   min-height: 44px;
@@ -171,6 +171,19 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .control-label output { color: var(--muted); font-size: .75rem; font-weight: 500; }
 .range-control { width: 100%; accent-color: var(--green); }
+.tool-options { display: grid; gap: 2px; margin-bottom: 12px; }
+.tool-options[hidden] { display: none; }
+.text-input, .number-input, .select-input {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  color: var(--ink);
+  background: #fffefa;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+}
+.option-hint { margin: 6px 0 2px; color: var(--muted); font-size: .72rem; line-height: 1.45; }
 
 .color-control {
   min-height: 42px;
@@ -241,6 +254,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 #documentCanvas.eraser-cursor { cursor: cell; }
+#documentCanvas.text-cursor { cursor: text; }
 
 .empty-notice {
   position: absolute;
@@ -362,6 +376,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .panel-heading { grid-column: 1 / -1; margin: 0; }
   .panel-heading h1 { display: none; }
   .tool-buttons { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; margin: 0; }
+  .tool-options { grid-column: 1 / -1; }
   .control-label { margin: 4px 0; }
   .color-control { align-self: center; }
   .panel-divider { display: none; }

@@ -88,15 +88,16 @@ underlying pixels reliably. Neither tool guarantees professional results.
 ## Layered canvas editor
 
 The separate Canvas editor is the first step toward a fuller free image editor.
-It currently supports opening multiple images as layers, adding transparent
-paint layers, selecting/hiding/reordering/deleting layers, adjusting layer
-opacity, brush and eraser strokes, undo/redo, and flattened PNG export.
-Documents and edits remain in the current browser session; editable project
-files are not implemented yet.
+It supports opening multiple images as layers, transparent paint layers,
+brush and eraser strokes, placing text, drawing outline or filled rectangles
+and ellipses, layer visibility/order/opacity/deletion, undo/redo, and flattened
+PNG export. Text and shapes are separate layers; placed text is rasterized and
+cannot yet be edited in place. Documents and edits remain in the current
+browser session; editable project files are not implemented yet.
 
-Text, shapes, transforms, selections, masks, and advanced adjustment layers
-are planned follow-on work, not current features. The initial editor is a
-focused foundation rather than a Photoshop-parity claim.
+Transforms, selections, masks, and advanced adjustment layers are planned
+follow-on work, not current features. The editor is a focused foundation
+rather than a Photoshop-parity claim.
 
 ## Image API
 
