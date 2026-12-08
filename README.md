@@ -4,7 +4,7 @@ Compress (best effort to a target KB), resize, crop, convert, rotate, filter, bo
 watermark-erase, sharpen, upscale, meme maker, merge, background removal,
 image-info/palette, and OCR. The separate canvas editor also supports image
 layers, brush/eraser painting, text, rectangle and ellipse layers, layer
-opacity/order, undo/redo, and PNG export.
+transforms, opacity/order, undo/redo, and PNG export.
 Most edits run in your browser (Canvas API, no signup); URL/cloud imports and
 OCR download external resources, and an optional server-side **image API** is
 powered by Sharp for programmatic use.

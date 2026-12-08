@@ -116,6 +116,19 @@
       <div id="activeLayerControls" class="active-layer-controls" hidden>
         <label class="control-label" for="layerOpacity">Opacity <output id="layerOpacityValue">100%</output></label>
         <input id="layerOpacity" class="range-control" type="range" min="0" max="100" value="100">
+        <div class="transform-divider"></div>
+        <p class="transform-heading">Transform layer</p>
+        <div class="transform-grid">
+          <label class="transform-label" for="layerOffsetX">Horizontal (px)</label>
+          <input id="layerOffsetX" class="number-input" type="number" min="-6000" max="6000" step="1" value="0">
+          <label class="transform-label" for="layerOffsetY">Vertical (px)</label>
+          <input id="layerOffsetY" class="number-input" type="number" min="-6000" max="6000" step="1" value="0">
+          <label class="transform-label" for="layerScale">Scale (%)</label>
+          <input id="layerScale" class="number-input" type="number" min="1" max="400" step="1" value="100">
+          <label class="transform-label" for="layerRotation">Rotation (°)</label>
+          <input id="layerRotation" class="number-input" type="number" min="-180" max="180" step="1" value="0">
+        </div>
+        <button id="resetLayerTransform" class="button button-outline reset-transform" type="button" disabled>Reset transform</button>
       </div>
 
       <ol id="layerList" class="layer-list" aria-label="Layer stack"></ol>

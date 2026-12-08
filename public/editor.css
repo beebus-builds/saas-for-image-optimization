@@ -300,6 +300,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .active-layer-controls { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
 .active-layer-controls[hidden] { display: none; }
+.transform-divider { height: 1px; margin: 14px 0 10px; background: var(--line); }
+.transform-heading { margin: 0 0 8px; color: var(--ink); font-size: .78rem; font-weight: 650; }
+.transform-grid { display: grid; grid-template-columns: minmax(0, 1fr) 92px; align-items: center; gap: 7px; }
+.transform-label { color: var(--muted); font-size: .72rem; }
+.transform-grid .number-input { min-height: 34px; padding: 6px 8px; font-size: .76rem; }
+.reset-transform { width: 100%; margin-top: 10px; }
 .layer-list { display: grid; gap: 8px; margin: 14px 0; padding: 0; list-style: none; }
 
 .layer-item {

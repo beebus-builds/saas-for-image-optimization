@@ -46,6 +46,10 @@ test('layered canvas editor is linked and its script parses', () => {
   assert.match(editor, /id="textTool"/);
   assert.match(editor, /id="rectangleTool"/);
   assert.match(editor, /id="ellipseTool"/);
+  assert.match(editor, /id="layerOffsetX"/);
+  assert.match(editor, /id="layerScale"/);
+  assert.match(editor, /id="layerRotation"/);
+  assert.match(editor, /id="resetLayerTransform"/);
   assert.doesNotThrow(() => new vm.Script(script));
 });
 

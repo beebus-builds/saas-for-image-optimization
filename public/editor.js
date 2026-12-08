@@ -13,6 +13,8 @@
   let nextLayerId = 1;
   let opacityStart = null;
   let opacityLayerId = null;
+  let transformStart = null;
+  let transformLayerId = null;
 
   const state = {
     width: 1200,
@@ -48,17 +50,23 @@
     canvas.style.height = `${Math.max(1, state.height * scale)}px`;
   }
 
+  function drawLayer(context, layer) {
+    if (!layer.visible) return;
+    const transform = layer.transform;
+    context.save();
+    context.globalAlpha = layer.opacity;
+    context.translate(state.width / 2 + transform.x, state.height / 2 + transform.y);
+    context.rotate(transform.rotation * Math.PI / 180);
+    context.scale(transform.scale / 100, transform.scale / 100);
+    context.drawImage(layer.canvas, -state.width / 2, -state.height / 2);
+    context.restore();
+  }
+
   function renderComposite() {
     if (canvas.width !== state.width) canvas.width = state.width;
     if (canvas.height !== state.height) canvas.height = state.height;
     canvasContext.clearRect(0, 0, state.width, state.height);
-    for (const layer of state.layers) {
-      if (!layer.visible) continue;
-      canvasContext.save();
-      canvasContext.globalAlpha = layer.opacity;
-      canvasContext.drawImage(layer.canvas, 0, 0);
-      canvasContext.restore();
-    }
+    for (const layer of state.layers) drawLayer(canvasContext, layer);
     byId('emptyNotice').hidden = state.layers.length > 0;
     byId('documentDimensions').textContent = `${state.width} × ${state.height} px`;
     byId('exportButton').disabled = state.layers.length === 0;
@@ -80,6 +88,7 @@
       kind,
       visible: true,
       opacity: 1,
+      transform: { x: 0, y: 0, scale: 100, rotation: 0 },
       baseCanvas,
       canvas: layerCanvas,
       context: layerCanvas.getContext('2d'),
@@ -222,6 +231,9 @@
       case 'opacity':
         action.layer.opacity = undoing ? action.before : action.after;
         break;
+      case 'transform':
+        action.layer.transform = { ...(undoing ? action.before : action.after) };
+        break;
       case 'rename':
         action.layer.name = undoing ? action.before : action.after;
         break;
@@ -336,6 +348,13 @@
       byId('layerOpacity').value = String(Math.round(layer.opacity * 100));
       byId('layerOpacityValue').value = `${Math.round(layer.opacity * 100)}%`;
       byId('layerOpacityValue').textContent = `${Math.round(layer.opacity * 100)}%`;
+      byId('layerOffsetX').value = String(layer.transform.x);
+      byId('layerOffsetY').value = String(layer.transform.y);
+      byId('layerScale').value = String(layer.transform.scale);
+      byId('layerRotation').value = String(layer.transform.rotation);
+      byId('resetLayerTransform').disabled =
+        layer.transform.x === 0 && layer.transform.y === 0 &&
+        layer.transform.scale === 100 && layer.transform.rotation === 0;
     }
   }
 
@@ -435,6 +454,16 @@
     };
   }
 
+  function pointOnLayer(point, layer) {
+    const transform = layer.transform;
+    const angle = -transform.rotation * Math.PI / 180;
+    const dx = point.x - state.width / 2 - transform.x;
+    const dy = point.y - state.height / 2 - transform.y;
+    const x = (dx * Math.cos(angle) - dy * Math.sin(angle)) / (transform.scale / 100);
+    const y = (dx * Math.sin(angle) + dy * Math.cos(angle)) / (transform.scale / 100);
+    return { x: x + state.width / 2, y: y + state.height / 2 };
+  }
+
   function drawSegment(layer, command, from, to) {
     const context = layer.context;
     context.save();
@@ -501,11 +530,12 @@
     }
     event.preventDefault();
     canvas.setPointerCapture(event.pointerId);
+    const layerPoint = pointOnLayer(point, layer);
     const command = {
       tool: state.tool,
       color: state.color,
       size: state.brushSize,
-      points: [point],
+      points: [layerPoint],
     };
     state.stroke = { layer, command };
     drawCommand(layer.context, command);
@@ -521,9 +551,10 @@
       drawCommand(canvasContext, state.stroke.command);
       return;
     }
+    const layerPoint = pointOnLayer(point, state.stroke.layer);
     const points = state.stroke.command.points;
-    drawSegment(state.stroke.layer, state.stroke.command, points[points.length - 1], point);
-    points.push(point);
+    drawSegment(state.stroke.layer, state.stroke.command, points[points.length - 1], layerPoint);
+    points.push(layerPoint);
     renderComposite();
   });
 
@@ -610,6 +641,80 @@
     opacityLayerId = null;
   });
 
+  const transformFields = [
+    { id: 'layerOffsetX', key: 'x', min: -6000, max: 6000 },
+    { id: 'layerOffsetY', key: 'y', min: -6000, max: 6000 },
+    { id: 'layerScale', key: 'scale', min: 1, max: 400 },
+    { id: 'layerRotation', key: 'rotation', min: -180, max: 180 },
+  ];
+
+  function copyTransform(transform) {
+    return { x: transform.x, y: transform.y, scale: transform.scale, rotation: transform.rotation };
+  }
+
+  function sameTransform(left, right) {
+    return left.x === right.x && left.y === right.y &&
+      left.scale === right.scale && left.rotation === right.rotation;
+  }
+
+  function beginTransformEdit() {
+    const layer = getActiveLayer();
+    transformStart = layer ? copyTransform(layer.transform) : null;
+    transformLayerId = layer ? layer.id : null;
+  }
+
+  function updateTransform(event) {
+    const layer = getActiveLayer();
+    if (!layer) return;
+    if (transformLayerId !== layer.id || !transformStart) beginTransformEdit();
+    const field = transformFields.find(item => item.id === event.target.id);
+    if (!field) return;
+    const value = Number(event.target.value);
+    if (!Number.isFinite(value)) return;
+    const boundedValue = Math.max(field.min, Math.min(field.max, value));
+    event.target.value = String(boundedValue);
+    layer.transform[field.key] = boundedValue;
+    byId('resetLayerTransform').disabled =
+      layer.transform.x === 0 && layer.transform.y === 0 &&
+      layer.transform.scale === 100 && layer.transform.rotation === 0;
+    renderComposite();
+  }
+
+  function finishTransformEdit() {
+    const layer = getLayer(transformLayerId);
+    if (layer && transformStart && !sameTransform(transformStart, layer.transform)) {
+      pushHistory({
+        type: 'transform',
+        layer,
+        before: transformStart,
+        after: copyTransform(layer.transform),
+      });
+      setStatus(`${layer.name} transformed.`);
+    }
+    transformStart = null;
+    transformLayerId = null;
+  }
+
+  transformFields.forEach(field => {
+    const input = byId(field.id);
+    input.addEventListener('focus', beginTransformEdit);
+    input.addEventListener('pointerdown', beginTransformEdit);
+    input.addEventListener('input', updateTransform);
+    input.addEventListener('change', finishTransformEdit);
+  });
+
+  byId('resetLayerTransform').addEventListener('click', () => {
+    const layer = getActiveLayer();
+    if (!layer) return;
+    const before = copyTransform(layer.transform);
+    const after = { x: 0, y: 0, scale: 100, rotation: 0 };
+    if (sameTransform(before, after)) return;
+    layer.transform = after;
+    pushHistory({ type: 'transform', layer, before, after: copyTransform(after) });
+    refresh();
+    setStatus(`${layer.name} transform reset.`);
+  });
+
   byId('undoButton').addEventListener('click', undo);
   byId('redoButton').addEventListener('click', redo);
   byId('addLayerButton').addEventListener('click', addPaintLayer);
@@ -633,13 +738,7 @@
       output.width = state.width;
       output.height = state.height;
       const context = output.getContext('2d');
-      for (const layer of state.layers) {
-        if (!layer.visible) continue;
-        context.save();
-        context.globalAlpha = layer.opacity;
-        context.drawImage(layer.canvas, 0, 0);
-        context.restore();
-      }
+      for (const layer of state.layers) drawLayer(context, layer);
       output.toBlob(blob => {
         if (!blob) {
           setStatus('PNG export failed. Try a smaller image.', true);
