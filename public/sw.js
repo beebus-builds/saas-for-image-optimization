@@ -1,4 +1,4 @@
-const CACHE = 'imgpro-v4';
+const CACHE = 'imgpro-v5';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

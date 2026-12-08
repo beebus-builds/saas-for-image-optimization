@@ -25,6 +25,15 @@ test('frontend includes reusable optimization preset controls', () => {
   assert.match(html, /imagepro_custom_presets/);
 });
 
+test('frontend includes IndexedDB project save and restore controls', () => {
+  const html = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8');
+  assert.match(html, /id="projectSelect"/);
+  assert.match(html, /id="saveProjectBtn"/);
+  assert.match(html, /id="loadProjectBtn"/);
+  assert.match(html, /indexedDB\.open/);
+  assert.match(html, /PROJECT_STORE_NAME/);
+});
+
 test('service worker parses and precaches only files that exist', () => {
   const sw = fs.readFileSync(path.join(PUB, 'sw.js'), 'utf8');
   assert.doesNotThrow(() => new vm.Script(sw));

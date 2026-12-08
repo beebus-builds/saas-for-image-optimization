@@ -3,25 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#6c5ce7">
+<meta name="theme-color" content="#f4f2ec">
 <meta name="description" content="Everyday image tools in your browser: compress, resize, crop, convert, filter and inspect common image formats. No signup; optional URL import.">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon-192.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<title>ImagePro — image tools for the rest of us</title>
+<title>ImagePro — straightforward image tools</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#0c0b14;--surface:#14131f;--surface2:#1d1c2c;--surface3:#2a2840;
-  --accent:#7c6cf0;--accent2:#b4a9ff;--accent-warm:#f0a06c;--accent-glow:rgba(124,108,240,.2);
-  --text:#eceaf2;--text2:#9990b8;--text3:#6a6288;
-  --success:#3ddc97;--warning:#ffbc6e;--error:#ff6b6b;
-  --radius:16px;--radius-sm:10px;--radius-full:9999px;
-  --shadow:0 8px 48px rgba(0,0,0,.5);--shadow-sm:0 2px 16px rgba(0,0,0,.3);
-  --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
-  --ease-bounce:cubic-bezier(.34,1.56,.64,1);
-  --ease-spring:cubic-bezier(.22,1,.36,1);
+  --bg:#f4f2ec;--surface:#fffefa;--surface2:#f0eee7;--surface3:#e3e0d7;
+  --accent:#28584d;--accent2:#356e5e;--accent-warm:#b96b4a;--accent-glow:rgba(40,88,77,.12);
+  --text:#252923;--text2:#62675f;--text3:#85887f;
+  --success:#34724e;--warning:#a76a24;--error:#b64f43;
+  --radius:12px;--radius-sm:7px;--radius-full:9999px;
+  --shadow:0 12px 32px rgba(38,42,34,.08);--shadow-sm:0 2px 8px rgba(38,42,34,.06);
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --ease-bounce:ease;--ease-spring:cubic-bezier(.2,.7,.2,1);
 }
 body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 body::before{content:'';position:fixed;inset:0;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:9999}
@@ -185,6 +182,88 @@ footer{margin-top:auto;padding:24px 28px;text-align:center;font-size:.8rem;color
   .tool-section{padding:20px 14px}
   .tool-tab{font-size:.73rem;padding:6px 14px}
 }
+
+/* A quieter, editorial utility interface */
+body::before{display:none}
+header{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid #dedbd2;box-shadow:none}
+.logo{color:var(--text);background:none;-webkit-text-fill-color:var(--text);font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:1.3rem;letter-spacing:-.6px}
+.logo::before{display:none}
+header nav a,header nav button{border-radius:6px;color:var(--text2);padding:8px 14px}
+header nav a:hover,header nav button:hover{color:var(--text);background:var(--surface2)}
+header nav a.active{background:transparent;color:var(--accent);box-shadow:inset 0 -2px var(--accent);border-radius:0}
+.page{padding-top:40px}
+.page.active{animation:none}
+.container{max-width:1120px}
+.hero{text-align:left;padding:76px 0 42px}
+.hero::before{display:none}
+.hero h1{max-width:720px;color:var(--text);font-family:Georgia,'Times New Roman',serif;font-size:clamp(2.6rem,6vw,4.2rem);font-weight:500;letter-spacing:-1.8px;background:none;-webkit-text-fill-color:var(--text);line-height:1.08}
+.hero p{margin:0 0 28px;color:var(--text2);max-width:620px;font-size:1rem;line-height:1.75}
+.btn{border-radius:7px;overflow:visible;padding:11px 20px;transition:background-color .18s,border-color .18s,color .18s}
+.btn::after{display:none}
+.btn:hover{transform:none}
+.btn:active{transform:none}
+.btn-accent,.result-card .card-action-btn.primary{background:var(--accent);box-shadow:none}
+.btn-accent:hover,.result-card .card-action-btn.primary:hover{background:#1e463c;box-shadow:none}
+.btn-outline{background:var(--surface);border:1px solid #d5d2c8;color:var(--text)}
+.btn-outline:hover{background:var(--surface2);border-color:#b9b6ac}
+.btn-sm{padding:9px 14px}
+.features{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 28px;margin:36px 0 20px}
+.feature{background:transparent;border:0;border-top:1px solid #d9d6cd;border-radius:0;padding:20px 4px 22px;text-align:left;transition:none}
+.feature::before{display:none}
+.feature:hover{transform:none;border-color:#c8c5bb;box-shadow:none}
+.feature .icon{display:none}
+.feature h3{font-size:.98rem;font-weight:650;letter-spacing:0}
+.feature p{font-size:.84rem;color:var(--text2)}
+.pricing{gap:16px}
+.plan,.plan.featured{background:var(--surface);border:1px solid #dedbd2;border-radius:var(--radius);box-shadow:none;text-align:left}
+.plan:hover,.plan.featured:hover{transform:none;box-shadow:var(--shadow-sm)}
+.plan .badge{position:static;display:inline-block;transform:none;margin-bottom:12px;background:var(--surface2);color:var(--text2);box-shadow:none}
+.plan .price{font-family:Georgia,'Times New Roman',serif;font-weight:500;letter-spacing:-.5px}
+.plan ul li::before{background:none;color:var(--success)}
+.tool-section{margin-top:0;padding:22px;background:var(--surface);border:1px solid #dedbd2;border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.tool-tab{background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--text2);padding:10px 12px;font-size:.84rem}
+.tool-tab:hover{color:var(--text);background:transparent;transform:none}
+.tool-tab.active{background:transparent;color:var(--accent);border-color:var(--accent);box-shadow:none}
+.preset-bar{background:transparent;border:0;border-bottom:1px solid #e4e1d8;border-radius:0;padding:12px 0;margin-bottom:8px}
+.preset-bar select{min-width:160px}
+.tool-label{color:var(--text2)}
+#dropzone{background:#faf9f5;border:1px dashed #bdbbb1;border-radius:9px;padding:34px 20px;transition:border-color .18s,background-color .18s}
+#dropzone:hover,#dropzone.dragover{background:#f2f5f1;border-color:var(--accent);transform:none}
+#dropzone .dz-icon{display:none}
+#dropzone p:first-of-type{font-size:1rem!important;color:var(--text);font-weight:600}
+input,select{background:var(--surface);border-color:#d6d3c9;color:var(--text);border-radius:6px}
+select{background-color:var(--surface)!important;border:1px solid #d6d3c9!important;color:var(--text)!important}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(40,88,77,.12)}
+.tool-panel{padding:14px 0}
+.dash-banner,.free-banner{background:#e9eee8;border:1px solid #d7e0d6;border-radius:8px;color:var(--text);box-shadow:none}
+#toolResults{gap:14px}
+.result-card{background:var(--surface);border:1px solid #dedbd2;border-radius:9px;box-shadow:none;transition:border-color .18s}
+.result-card:hover{transform:none;box-shadow:var(--shadow-sm);border-color:#c8c5bb}
+.result-card .card-img-wrap{background:#eeece5}
+.result-card .card-img-wrap img,.result-card:hover .card-img-wrap img{transition:none;transform:none}
+.result-card .card-body{padding:14px}
+.result-card .card-name{color:var(--text);font-size:.86rem}
+.result-card .card-action-btn{border-color:#d8d5cc;color:var(--text2);border-radius:6px}
+.result-card .card-action-btn:hover{color:var(--text);background:var(--surface2);border-color:#c8c5bb;transform:none}
+.modal-overlay{background:rgba(30,34,29,.72);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.modal{background:var(--surface);border:1px solid #dedbd2;box-shadow:var(--shadow);border-radius:10px}
+.modal-close{background:var(--surface2);color:var(--text2)}
+.modal-close:hover{background:var(--surface3);color:var(--text);transform:none}
+.toast{background:#252923;color:#fff;border:0;border-radius:7px;box-shadow:var(--shadow);backdrop-filter:none;-webkit-backdrop-filter:none}
+footer{color:var(--text3);border-top:1px solid #dedbd2}
+:focus-visible{outline:3px solid rgba(40,88,77,.45);outline-offset:2px}
+@media(max-width:640px){
+  .hero{padding:48px 0 28px}
+  .hero h1{font-size:2.55rem}
+  .features{grid-template-columns:1fr}
+  .tool-section{padding:16px 12px}
+  .tool-tab{padding:8px 10px}
+  .preset-bar{align-items:stretch}
+  .preset-bar select,.preset-bar input{flex:1;min-width:140px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
 <body>
@@ -202,23 +281,21 @@ footer{margin-top:auto;padding:24px 28px;text-align:center;font-size:.8rem;color
 <section class="page active" id="page-home">
   <div class="container">
     <div class="hero">
-      <h1>Fix your images,<br>no signup required</h1>
-      <p>Compress, resize, crop, convert and inspect common image formats. Browser tools stay on your device; URL import uses our proxy, and cloud imports use your own cloud account.</p>
-      <button class="btn btn-accent" id="heroCTA">Start Free &darr;</button>
+      <h1>Image editing, minus the fuss.</h1>
+      <p>Resize, compress, convert and tidy up images in one place. Most edits happen right in your browser, so your files stay on your device.</p>
+      <button class="btn btn-accent" id="heroCTA">Open the tools</button>
     </div>
     <div class="features">
-      <div class="feature"><div class="icon">&#x1F4BE;</div><h3>Compress</h3><p>Try to hit a target file size, then download</p></div>
-      <div class="feature"><div class="icon">&#x2194;&#xFE0F;</div><h3>Resize &amp; Crop</h3><p>Change dimensions, crop edges, set aspect ratios</p></div>
-      <div class="feature"><div class="icon">&#x1F504;</div><h3>Convert</h3><p>Common browser-supported formats like JPEG, PNG, WebP and GIF</p></div>
-      <div class="feature"><div class="icon">&#x2728;</div><h3>Filters &amp; Effects</h3><p>Blur, grayscale, sepia, brightness &amp; contrast tweaks</p></div>
-      <div class="feature"><div class="icon">&#x1F9F9;</div><h3>Remove BG</h3><p>Best on solid-color or simple backgrounds via chroma key or edge detection</p></div>
-      <div class="feature"><div class="icon">&#x2122;&#xFE0F;</div><h3>Erase Watermark</h3><p>Blur or fill a selected region; best on uniform backgrounds</p></div>
-      <div class="feature"><div class="icon">&#x1F5BC;&#xFE0F;</div><h3>Merge Images</h3><p>Stack them side-by-side or vertically</p></div>
-      <div class="feature"><div class="icon">&#x23F9;&#xFE0F;</div><h3>Border &amp; Frame</h3><p>Colored borders and optional rounded corners</p></div>
-      <div class="feature"><div class="icon">&#x2728;</div><h3>Sharpen</h3><p>Unsharp-mask sharpening with optional denoise</p></div>
-      <div class="feature"><div class="icon">&#x1F50D;</div><h3>Upscale</h3><p>Enlarge 2–4× with smoothing or sharpening; not AI detail generation</p></div>
-      <div class="feature"><div class="icon">&#x1F4DD;</div><h3>Meme Maker</h3><p>Top text, bottom text, instant classic</p></div>
-      <div class="feature"><div class="icon">&#x2139;&#xFE0F;</div><h3>Image Info</h3><p>See metadata, color palette &amp; more geeky details</p></div>
+      <div class="feature"><h3>Compress</h3><p>Reduce file size to a target, then download.</p></div>
+      <div class="feature"><h3>Resize and crop</h3><p>Set dimensions, trim edges, or choose an aspect ratio.</p></div>
+      <div class="feature"><h3>Convert</h3><p>Save in a format your browser supports, including JPEG, PNG and WebP.</p></div>
+      <div class="feature"><h3>Adjust</h3><p>Apply filters, sharpen details, or add a simple border.</p></div>
+      <div class="feature"><h3>Remove a background</h3><p>Works best with a solid or simple background.</p></div>
+      <div class="feature"><h3>Clean up a watermark</h3><p>Blur or fill a selected area; results depend on the background.</p></div>
+      <div class="feature"><h3>Merge images</h3><p>Arrange images side-by-side or one above another.</p></div>
+      <div class="feature"><h3>Enlarge</h3><p>Scale images up with smoothing or sharpening. No invented detail.</p></div>
+      <div class="feature"><h3>Make a meme</h3><p>Add top and bottom text to an image.</p></div>
+      <div class="feature"><h3>Image details</h3><p>Check dimensions, file size and a sample color palette.</p></div>
     </div>
   </div>
 </section>
@@ -263,32 +340,32 @@ footer{margin-top:auto;padding:24px 28px;text-align:center;font-size:.8rem;color
 <!-- Page: Tools -->
 <section class="page" id="page-tools">
   <div class="container">
-    <div class="hero" style="padding:20px 0"><h1>Pick your tool</h1><p>Processing usually happens in your browser. URL import uses our proxy; OCR downloads its engine; nothing is uploaded unless you choose one of those.</p></div>
+    <div class="hero" style="padding:20px 0"><h1>What would you like to do?</h1><p>Choose a tool, add one or more images, then download the results. Editing happens in your browser; URL imports use a server proxy.</p></div>
     <div id="dashArea"></div>
 
     <!-- Tool tabs (scrollable on small screens) -->
     <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:16px;">
-      <button class="tool-tab active" data-tool="compress">&#x1F4BE; Compress</button>
-      <button class="tool-tab" data-tool="resize">&#x2194;&#xFE0F; Resize</button>
-      <button class="tool-tab" data-tool="crop">&#x2702;&#xFE0F; Crop</button>
-      <button class="tool-tab" data-tool="convert">&#x1F504; Convert</button>
-      <button class="tool-tab" data-tool="rotate">&#x1F504;&#xFE0F; Rotate</button>
-      <button class="tool-tab" data-tool="filters">&#x1F3A8; Filters</button>
-      <button class="tool-tab" data-tool="border">&#x23F9;&#xFE0F; Border</button>
-      <button class="tool-tab" data-tool="watermark">&#x2122;&#xFE0F; Watermark</button>
-      <button class="tool-tab" data-tool="sharpen">&#x2728; Sharpen</button>
-      <button class="tool-tab" data-tool="upscale">&#x1F50D; Upscale</button>
-      <button class="tool-tab" data-tool="meme">&#x1F4DD; Meme</button>
-      <button class="tool-tab" data-tool="info">&#x2139;&#xFE0F; Info</button>
-      <button class="tool-tab" data-tool="merge">&#x1F5BC;&#xFE0F; Merge</button>
-      <button class="tool-tab" data-tool="removebg">&#x1F9F9; Remove BG</button>
-      <button class="tool-tab" data-tool="ocr">&#x1F4D6; OCR</button>
+      <button class="tool-tab active" data-tool="compress">Compress</button>
+      <button class="tool-tab" data-tool="resize">Resize</button>
+      <button class="tool-tab" data-tool="crop">Crop</button>
+      <button class="tool-tab" data-tool="convert">Convert</button>
+      <button class="tool-tab" data-tool="rotate">Rotate</button>
+      <button class="tool-tab" data-tool="filters">Filters</button>
+      <button class="tool-tab" data-tool="border">Border</button>
+      <button class="tool-tab" data-tool="watermark">Watermark</button>
+      <button class="tool-tab" data-tool="sharpen">Sharpen</button>
+      <button class="tool-tab" data-tool="upscale">Upscale</button>
+      <button class="tool-tab" data-tool="meme">Meme</button>
+      <button class="tool-tab" data-tool="info">Image info</button>
+      <button class="tool-tab" data-tool="merge">Merge</button>
+      <button class="tool-tab" data-tool="removebg">Remove background</button>
+      <button class="tool-tab" data-tool="ocr">Text recognition</button>
     </div>
 
     <div class="tool-section">
       <!-- Optimization presets -->
       <div class="preset-bar flex">
-        <span class="tool-label">&#x2728; Preset:</span>
+        <span class="tool-label">Preset</span>
         <select id="presetSelect" title="Choose an optimization preset"></select>
         <button class="btn btn-accent btn-sm" id="applyPresetBtn">Apply Preset</button>
         <input type="text" id="presetName" placeholder="Custom preset name" style="width:180px">
@@ -296,17 +373,25 @@ footer{margin-top:auto;padding:24px 28px;text-align:center;font-size:.8rem;color
         <button class="btn btn-outline btn-sm" id="deletePresetBtn" disabled>Delete</button>
       </div>
 
+      <div class="preset-bar flex">
+        <span class="tool-label">Saved project</span>
+        <select id="projectSelect" title="Saved project"></select>
+        <button class="btn btn-accent btn-sm" id="loadProjectBtn" disabled>Load</button>
+        <input type="text" id="projectName" placeholder="Project name" style="width:180px">
+        <button class="btn btn-outline btn-sm" id="saveProjectBtn">Save project</button>
+        <button class="btn btn-outline btn-sm" id="deleteProjectBtn" disabled>Delete</button>
+      </div>
+
       <!-- Dropzone (shared) -->
       <div id="dropzone">
-        <div class="dz-icon">&#x1F4C2;</div>
-        <p style="font-size:1.1rem;font-weight:600;margin-bottom:4px;">Drop images or click to browse</p>
+        <p style="font-size:1.1rem;font-weight:600;margin-bottom:4px;">Drag images here, or choose files</p>
         <p style="font-size:.82rem;color:var(--text2)">Common browser-supported images (JPEG, PNG, WebP, GIF, BMP/TIFF where supported) &amp; ZIP. HEIC/AVIF support varies by browser.</p>
         <input type="file" id="fileInput" multiple accept="image/*,.zip" style="display:none">
       </div>
       <div class="flex" style="margin-bottom:8px">
-        <span class="tool-label">&#x1F310; Import:</span>
+        <span class="tool-label">Import from URL or cloud</span>
         <input type="text" id="urlInput" placeholder="Paste image URL..." style="flex:1;min-width:180px">
-        <button class="btn btn-accent btn-sm" id="urlLoadBtn">Load URL</button>
+        <button class="btn btn-accent btn-sm" id="urlLoadBtn">Load image</button>
         <button class="btn btn-outline btn-sm" id="gdriveBtn" title="Open Google Drive, then paste its share link into the URL field">Google Drive (paste link)</button>
         <button class="btn btn-outline btn-sm" id="dropboxBtn" title="Import from Dropbox">Dropbox</button>
       </div>
@@ -409,7 +494,7 @@ footer{margin-top:auto;padding:24px 28px;text-align:center;font-size:.8rem;color
           <label class="tool-label">Strength: <input type="range" id="rwStrength" min="1" max="10" value="5" style="width:80px" oninput="document.getElementById('rwStrengthV').textContent=this.value"> <span id="rwStrengthV">5</span></label>
         </div>
         <div style="margin-top:8px;font-size:.78rem;color:var(--text3);line-height:1.5">
-          &#x2139;&#xFE0F; Select the approximate position and size of the watermark. Smart Fill works best on uniform backgrounds. Blur removes text watermarks cleanly.
+          Choose the approximate position and size. Smart Fill works best on uniform backgrounds; blur can soften text watermarks.
         </div>
       </div>
 
@@ -434,7 +519,7 @@ footer{margin-top:auto;padding:24px 28px;text-align:center;font-size:.8rem;color
               <option value="smooth">Smooth</option><option value="sharp">Sharp</option>
             </select>
           </label>
-          <span style="font-size:.8rem;color:var(--text2)">&#x2139;&#xFE0F; Resampling and sharpening only; this is not AI detail generation.</span>
+          <span style="font-size:.8rem;color:var(--text2)">Uses resampling and sharpening; it does not add image detail.</span>
         </div>
       </div>
 
@@ -464,7 +549,7 @@ footer{margin-top:auto;padding:24px 28px;text-align:center;font-size:.8rem;color
             </select>
           </label>
           <label class="tool-label">Spacing: <input type="number" id="mrgGap" value="4" min="0" max="100" style="width:55px"> px</label>
-          <span style="font-size:.8rem;color:var(--text2)">&#x2139;&#xFE0F; Upload multiple images to merge</span>
+          <span style="font-size:.8rem;color:var(--text2)">Add two or more images to merge them.</span>
         </div>
       </div>
 
@@ -478,7 +563,7 @@ footer{margin-top:auto;padding:24px 28px;text-align:center;font-size:.8rem;color
           </label>
           <label class="tool-label" id="rgbKeyLabel">Key color: <input type="color" id="rgbKey" value="#00ff00" style="width:40px;height:30px;border:none;background:transparent;cursor:pointer"></label>
           <label class="tool-label">Tolerance: <input type="range" id="rgbTol" min="0" max="150" value="60" style="width:100px" oninput="document.getElementById('rgbTolV').textContent=this.value"> <span id="rgbTolV">60</span></label>
-          <span style="font-size:.8rem;color:var(--text2)">&#x2139;&#xFE0F; Best for solid/simple backgrounds. Chroma = key color; Smart = edge + flood fill.</span>
+          <span style="font-size:.8rem;color:var(--text2)">Best with a plain background. Chroma removes a chosen color; Smart detects edges.</span>
         </div>
       </div>
 
@@ -503,10 +588,10 @@ footer{margin-top:auto;padding:24px 28px;text-align:center;font-size:.8rem;color
 
       <!-- Batch actions -->
       <div id="batchBar" style="margin-top:16px;display:none;flex-wrap:wrap;gap:8px;align-items:center;">
-        <button class="btn btn-accent" id="downloadAllBtn">&#x1F4E5; Download All as ZIP (0)</button>
-        <button class="btn btn-outline" id="reprocessAllBtn">&#x1F504; Reprocess All</button>
-        <button class="btn btn-outline" id="applyAllBtn">&#x1F4CB; Apply to All</button>
-        <span style="font-size:.75rem;color:var(--text2)">&#x2139;&#xFE0F; Undo/Compare per card</span>
+        <button class="btn btn-accent" id="downloadAllBtn">Download all as ZIP (0)</button>
+        <button class="btn btn-outline" id="reprocessAllBtn">Reprocess all</button>
+        <button class="btn btn-outline" id="applyAllBtn">Apply to all</button>
+        <span style="font-size:.75rem;color:var(--text2)">Undo or compare an image from its card.</span>
       </div>
 
       <div id="toolResults"></div>
@@ -540,6 +625,8 @@ let items = [];
 let idCounter = 0;
 let activePreset = null;
 const CUSTOM_PRESETS_KEY = 'imagepro_custom_presets';
+const PROJECT_DB_NAME = 'imagepro_projects';
+const PROJECT_STORE_NAME = 'projects';
 
 const BUILTIN_PRESETS = [
   {
@@ -952,6 +1039,197 @@ document.getElementById('presetSelect').addEventListener('change', () => {
 });
 
 updatePresetSelect();
+
+// ─── Saved projects (IndexedDB) ──────────────────────────────────
+function openProjectDb() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) {
+      reject(new Error('Saved projects are unavailable in this browser'));
+      return;
+    }
+    const request = indexedDB.open(PROJECT_DB_NAME, 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(PROJECT_STORE_NAME)) {
+        db.createObjectStore(PROJECT_STORE_NAME, { keyPath: 'id' });
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error('Could not open project storage'));
+  });
+}
+
+async function listSavedProjects() {
+  const db = await openProjectDb();
+  return new Promise((resolve, reject) => {
+    const request = db.transaction(PROJECT_STORE_NAME, 'readonly').objectStore(PROJECT_STORE_NAME).getAll();
+    request.onsuccess = () => {
+      db.close();
+      resolve(request.result.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)));
+    };
+    request.onerror = () => {
+      db.close();
+      reject(request.error || new Error('Could not read projects'));
+    };
+  });
+}
+
+async function putSavedProject(project) {
+  const db = await openProjectDb();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(PROJECT_STORE_NAME, 'readwrite');
+    transaction.objectStore(PROJECT_STORE_NAME).put(project);
+    transaction.oncomplete = () => { db.close(); resolve(); };
+    transaction.onerror = () => {
+      db.close();
+      reject(transaction.error || new Error('Could not save project'));
+    };
+  });
+}
+
+async function getSavedProject(id) {
+  const db = await openProjectDb();
+  return new Promise((resolve, reject) => {
+    const request = db.transaction(PROJECT_STORE_NAME, 'readonly').objectStore(PROJECT_STORE_NAME).get(id);
+    request.onsuccess = () => { db.close(); resolve(request.result || null); };
+    request.onerror = () => {
+      db.close();
+      reject(request.error || new Error('Could not load project'));
+    };
+  });
+}
+
+async function deleteSavedProject(id) {
+  const db = await openProjectDb();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(PROJECT_STORE_NAME, 'readwrite');
+    transaction.objectStore(PROJECT_STORE_NAME).delete(id);
+    transaction.oncomplete = () => { db.close(); resolve(); };
+    transaction.onerror = () => {
+      db.close();
+      reject(transaction.error || new Error('Could not delete project'));
+    };
+  });
+}
+
+async function refreshProjectSelect(selectedId) {
+  const select = document.getElementById('projectSelect');
+  try {
+    const projects = await listSavedProjects();
+    select.innerHTML = '<option value="">Select a saved project...</option>' +
+      projects.map(project => `<option value="${esc(project.id)}">${esc(project.name)}</option>`).join('');
+    if (selectedId) select.value = selectedId;
+  } catch (error) {
+    select.innerHTML = '<option value="">Projects unavailable</option>';
+  }
+  updateProjectButtons();
+}
+
+function updateProjectButtons() {
+  const selected = !!document.getElementById('projectSelect').value;
+  document.getElementById('loadProjectBtn').disabled = !selected;
+  document.getElementById('deleteProjectBtn').disabled = !selected;
+}
+
+document.getElementById('projectSelect').addEventListener('change', updateProjectButtons);
+
+document.getElementById('saveProjectBtn').addEventListener('click', async () => {
+  if (!items.length) { toast('Add images before saving a project'); return; }
+  let name = document.getElementById('projectName').value.trim();
+  const selectedId = document.getElementById('projectSelect').value;
+  let existing = selectedId ? await getSavedProject(selectedId).catch(() => null) : null;
+  if (!name) name = existing?.name || 'Untitled project';
+
+  const project = {
+    id: existing?.id || 'project-' + Date.now(),
+    name,
+    updatedAt: Date.now(),
+    activeTool,
+    activePresetId: activePreset?.id || null,
+    settings: capturePresetSettings(),
+    files: items.map(item => ({ name: item.file.name, type: item.file.type, blob: item.file })),
+  };
+
+  try {
+    await putSavedProject(project);
+    await refreshProjectSelect(project.id);
+    document.getElementById('projectName').value = '';
+    toast(existing ? 'Project updated' : 'Project saved');
+  } catch (error) {
+    toast(error.message);
+  }
+});
+
+document.getElementById('loadProjectBtn').addEventListener('click', async () => {
+  const id = document.getElementById('projectSelect').value;
+  if (!id) return;
+  try {
+    const project = await getSavedProject(id);
+    if (!project) { toast('Project not found'); return; }
+    if (items.length && !window.confirm(`Replace the current ${items.length} image(s) with "${project.name}"?`)) return;
+
+    items.forEach(item => {
+      if (item.origUrl) URL.revokeObjectURL(item.origUrl);
+      if (item.finalUrl) URL.revokeObjectURL(item.finalUrl);
+    });
+    items = [];
+    GRID.innerHTML = '';
+
+    activePreset = getAllPresets().find(preset => preset.id === project.activePresetId) || null;
+    if (project.settings) {
+      restoreProjectSettings(project.settings);
+      if (project.settings.tool) {
+        const tab = document.querySelector(`.tool-tab[data-tool="${project.settings.tool}"]`);
+        if (tab) tab.click();
+      }
+    }
+
+    for (const savedFile of project.files || []) {
+      const file = savedFile.blob instanceof Blob
+        ? new File([savedFile.blob], savedFile.name, { type: savedFile.type || savedFile.blob.type })
+        : null;
+      if (file) addItem(file);
+    }
+
+    document.getElementById('projectName').value = '';
+    toast(`Loaded "${project.name}"`);
+  } catch (error) {
+    toast(error.message);
+  }
+});
+
+function restoreProjectSettings(snapshot) {
+  if (!snapshot) return;
+  for (const [id, state] of Object.entries(snapshot.controls || {})) {
+    if (id === 'rot' && state.checkedValue) {
+      document.querySelectorAll('input[name="rot"]').forEach(el => el.checked = el.value === state.checkedValue);
+      continue;
+    }
+    const el = document.getElementById(id);
+    if (!el) continue;
+    if (Object.prototype.hasOwnProperty.call(state, 'checked')) el.checked = !!state.checked;
+    if (Object.prototype.hasOwnProperty.call(state, 'checkedValue')) el.checked = el.value === state.checkedValue;
+    if (Object.prototype.hasOwnProperty.call(state, 'value')) el.value = state.value;
+  }
+  document.querySelectorAll('.crop-ar').forEach(btn =>
+    btn.classList.toggle('active', btn.dataset.ar === (snapshot.cropAspect || 'free')));
+}
+
+document.getElementById('deleteProjectBtn').addEventListener('click', async () => {
+  const id = document.getElementById('projectSelect').value;
+  if (!id) return;
+  try {
+    const project = await getSavedProject(id);
+    if (!project || !window.confirm(`Delete project "${project.name}"?`)) return;
+    await deleteSavedProject(id);
+    await refreshProjectSelect();
+    toast('Project deleted');
+  } catch (error) {
+    toast(error.message);
+  }
+});
+
+refreshProjectSelect();
 
 // ─── Tool: Compress ──────────────────────────────────────
 async function processCompress(item, img) {
@@ -2062,7 +2340,7 @@ function toast(msg) { TOAST.textContent = msg; TOAST.classList.add('show'); clea
 
 // ─── Init ────────────────────────────────────────────────
 document.getElementById('dashArea').innerHTML = `<div class="free-banner">
-  <span>&#x1F512; Browser mode — edits stay on this device unless you use URL import, OCR download, or Dropbox</span>
+  <span>Privacy note: image edits stay on this device. URL imports use a server proxy; OCR loads its recognition engine from a CDN.</span>
 </div>`;
 
 // Load JSZip for zip support
@@ -2077,32 +2355,7 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
 
-// Random tip in the tools page
-(function randomTip() {
-  const tips = [
-    '\u{1F4A1} Tip: Drag multiple images at once for batch processing',
-    '\u{1F4A1} Tip: Use the Compress tool to squeeze images under any KB limit',
-    '\u{1F4A1} Tip: The Compare button (after processing) shows a before/after slider',
-    '\u{1F4A1} Tip: You can undo up to 20 steps per image with the \u{21A9} button',
-    '\u{1F4A1} Tip: Download All as ZIP grabs everything in one go',
-    '\u{1F4A1} Tip: WebP is usually 25-35% smaller than JPEG at the same quality',
-    '\u{1F4A1} Tip: Paste an image URL directly instead of downloading first',
-    '\u{1F4A1} Tip: Smart Fill for Remove Watermark works best on solid backgrounds',
-    '\u{1F4A1} Tip: Browser edits stay on this device; URL import uses the server-side proxy.',
-  ];
-  const tip = tips[Math.floor(Math.random() * tips.length)];
-  const el = document.getElementById('dashArea');
-  if (el) {
-    const t = document.createElement('div');
-    t.className = 'free-banner';
-    t.style.marginBottom = '6px';
-    t.style.fontSize = '.8rem';
-    t.innerHTML = tip;
-    if (el.nextSibling) el.parentNode.insertBefore(t, el.nextSibling);
-    else el.parentNode.appendChild(t);
-  }
-})();
 </script>
-<footer>Made with &#9749; and &#10084;&#65039; &mdash; local-first image tools, with optional server-side import and API access.</footer>
+<footer>ImagePro · Image tools that run in your browser, with optional URL import and API access.</footer>
 </body>
 </html>
