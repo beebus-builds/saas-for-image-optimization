@@ -34,6 +34,60 @@ test('frontend includes IndexedDB project save and restore controls', () => {
   assert.match(html, /PROJECT_STORE_NAME/);
 });
 
+test('preset snapshots exclude app-level controls from tool settings', () => {
+  const html = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8');
+  const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1];
+  const source = script.match(/function capturePresetSettings\(\) \{[\s\S]*?\n\}/);
+  assert.ok(source, 'expected capturePresetSettings helper');
+
+  const panelInput = { id: 'resW', type: 'number', value: '800' };
+  const presetSelect = { id: 'presetSelect', type: 'select-one', value: 'builtin-web' };
+  const document = {
+    querySelectorAll(selector) {
+      return selector.includes('.tool-panel') ? [panelInput] : [panelInput, presetSelect];
+    },
+    querySelector() { return null; },
+  };
+  const capture = vm.runInNewContext(`(${source[0]})`, { document, activeTool: 'resize' });
+
+  assert.deepEqual(JSON.parse(JSON.stringify(capture())), {
+    tool: 'resize',
+    controls: { resW: { value: '800' } },
+    cropAspect: 'free',
+  });
+});
+
+test('canvas encoding reports failures instead of returning an empty image', async () => {
+  const html = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8');
+  const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1];
+  const source = script.match(/function blobFromCanvas\(c, mime, q\) \{[\s\S]*?\n\}/);
+  assert.ok(source, 'expected blobFromCanvas helper');
+  const encode = vm.runInNewContext(`(${source[0]})`, { Blob });
+
+  await assert.rejects(
+    encode({ toBlob: callback => callback(null) }, 'image/png'),
+    /could not encode/i
+  );
+  await assert.rejects(
+    encode({ toBlob: () => { throw new Error('canvas failed'); } }, 'image/png'),
+    /canvas failed/
+  );
+  const blob = await encode({
+    toBlob: callback => callback(new Blob(['pixel'], { type: 'image/png' })),
+  }, 'image/png');
+  assert.equal(blob.size, 5);
+});
+
+test('convert UI only offers formats supported by the canvas encoder', () => {
+  const html = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8');
+  const convertSelect = html.match(/<select id="convFormat"[\s\S]*?<\/select>/);
+  assert.ok(convertSelect, 'expected conversion format selector');
+  assert.match(convertSelect[0], /value="jpeg"/);
+  assert.match(convertSelect[0], /value="png"/);
+  assert.match(convertSelect[0], /value="webp"/);
+  assert.doesNotMatch(convertSelect[0], /value="gif"|value="bmp"/);
+});
+
 test('service worker parses and precaches only files that exist', () => {
   const sw = fs.readFileSync(path.join(PUB, 'sw.js'), 'utf8');
   assert.doesNotThrow(() => new vm.Script(sw));

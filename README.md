@@ -1,10 +1,14 @@
 # ImagePro — Online Image Tools
 
-Compress (to a target KB), resize, crop, convert, rotate, filter, border,
+Compress (best effort to a target KB), resize, crop, convert, rotate, filter, border,
 watermark-erase, sharpen, upscale, meme maker, merge, background removal,
 image-info/palette, and OCR. Most edits run in your browser (Canvas API,
 no signup); URL/cloud imports and OCR download external resources, and an
 optional server-side **image API** is powered by Sharp for programmatic use.
+Browser exports are JPEG, PNG, and WebP; animated GIFs are treated as still
+images. Background removal uses basic color/edge detection, not AI. Exact
+compression targets are not always possible, and the result will say when
+the smallest available output is still over the requested size.
 
 ## Quick start (local)
 

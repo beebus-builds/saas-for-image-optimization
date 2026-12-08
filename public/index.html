@@ -286,7 +286,7 @@ footer{color:var(--text3);border-top:1px solid #dedbd2}
       <button class="btn btn-accent" id="heroCTA">Open the tools</button>
     </div>
     <div class="features">
-      <div class="feature"><h3>Compress</h3><p>Reduce file size to a target, then download.</p></div>
+      <div class="feature"><h3>Compress</h3><p>Reduce file size; very small targets may not always be reachable.</p></div>
       <div class="feature"><h3>Resize and crop</h3><p>Set dimensions, trim edges, or choose an aspect ratio.</p></div>
       <div class="feature"><h3>Convert</h3><p>Save in a format your browser supports, including JPEG, PNG and WebP.</p></div>
       <div class="feature"><h3>Adjust</h3><p>Apply filters, sharpen details, or add a simple border.</p></div>
@@ -385,7 +385,7 @@ footer{color:var(--text3);border-top:1px solid #dedbd2}
       <!-- Dropzone (shared) -->
       <div id="dropzone">
         <p style="font-size:1.1rem;font-weight:600;margin-bottom:4px;">Drag images here, or choose files</p>
-        <p style="font-size:.82rem;color:var(--text2)">Common browser-supported images (JPEG, PNG, WebP, GIF, BMP/TIFF where supported) &amp; ZIP. HEIC/AVIF support varies by browser.</p>
+        <p style="font-size:.82rem;color:var(--text2)">JPEG, PNG, WebP, GIF, BMP, TIFF and ZIP. Other formats depend on your browser. Animated GIFs are handled as still images.</p>
         <input type="file" id="fileInput" multiple accept="image/*,.zip" style="display:none">
       </div>
       <div class="flex" style="margin-bottom:8px">
@@ -399,7 +399,7 @@ footer{color:var(--text3);border-top:1px solid #dedbd2}
       <!-- Compress -->
       <div class="tool-panel" data-tool="compress">
         <div class="flex">
-          <label class="tool-label">Target: <input type="number" id="cmpTarget" value="100" min="1" max="10000" style="width:70px"> KB</label>
+          <label class="tool-label">Target (best effort): <input type="number" id="cmpTarget" value="100" min="1" max="10000" style="width:70px"> KB</label>
           <label class="tool-label flex gap-sm"><input type="checkbox" id="cmpKeepPng" checked> Keep PNG</label>
         </div>
       </div>
@@ -437,7 +437,7 @@ footer{color:var(--text3);border-top:1px solid #dedbd2}
         <div class="flex">
           <label class="tool-label">Output:
             <select id="convFormat" style="padding:5px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.08);background:var(--surface2);color:var(--text)">
-              <option value="jpeg">JPEG</option><option value="png">PNG</option><option value="webp">WebP</option><option value="gif">GIF</option><option value="bmp">BMP</option>
+              <option value="jpeg">JPEG</option><option value="png">PNG</option><option value="webp">WebP</option>
             </select>
           </label>
           <label class="tool-label">Quality: <input type="number" id="convQuality" value="85" min="1" max="100" style="width:55px"></label>
@@ -623,6 +623,8 @@ footer{color:var(--text3);border-top:1px solid #dedbd2}
 let activeTool = 'compress';
 let items = [];
 let idCounter = 0;
+let mergeBatchCounter = 0;
+let activeMergeBatchId = null;
 let activePreset = null;
 const CUSTOM_PRESETS_KEY = 'imagepro_custom_presets';
 const PROJECT_DB_NAME = 'imagepro_projects';
@@ -687,6 +689,7 @@ document.querySelectorAll('.tool-tab').forEach(tab => {
     const panel = document.querySelector(`.tool-panel[data-tool="${tab.dataset.tool}"]`);
     if (panel) panel.style.display = '';
     activeTool = tab.dataset.tool;
+    if (activeTool === 'merge') activeMergeBatchId = ++mergeBatchCounter;
     document.getElementById('batchBar').style.display = (activeTool === 'merge') ? 'none' : (items.length > 0 ? 'block' : 'none');
   });
 });
@@ -735,7 +738,7 @@ async function processZip(zipFile) {
 
 function addItem(file, sourceZip) {
   const id = ++idCounter;
-  const item = { id, file, name: file.name, status: 'pending', origSize: file.size, finalSize: null, origUrl: null, finalBlob: null, finalUrl: null, sourceZip: sourceZip || null, history: [], preset: activePreset };
+  const item = { id, file, name: file.name, tool: activeTool, mergeBatchId: activeTool === 'merge' ? activeMergeBatchId : null, status: 'pending', origSize: file.size, finalSize: null, origUrl: null, finalBlob: null, finalUrl: null, sourceZip: sourceZip || null, history: [], preset: activeTool === 'merge' ? null : activePreset };
   items.push(item);
   renderCard(item);
   // Queue for sequential processing
@@ -748,10 +751,21 @@ function processNextFromQueue() {
   if (!q || !q.length) { addItem._running = false; return; }
   addItem._running = true;
   const item = q.shift();
-  requestIdleCallback(() => {
-    processItem(item);
-    setTimeout(() => processNextFromQueue(), 0);
-  }, { timeout: 200 });
+  scheduleIdle(async () => {
+    try {
+      await processItem(item);
+    } finally {
+      setTimeout(processNextFromQueue, 0);
+    }
+  });
+}
+
+function scheduleIdle(callback) {
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(callback, { timeout: 200 });
+  } else {
+    setTimeout(callback, 0);
+  }
 }
 
 function renderCard(item) {
@@ -795,11 +809,16 @@ function updateCard(item, status, text, finalUrl) {
     badges.style.display = 'flex';
     badges.querySelector('.badge-orig').textContent = ob + ' KB';
     badges.querySelector('.badge-new').textContent = kb + ' KB';
-    if (item.origSize > 0) {
+    if (item.warning) {
+      st.innerHTML = `<span style="color:var(--warning)">${kb} KB — ${esc(item.warning)}</span>`;
+    } else if (item.origSize > 0 && item.finalSize < item.origSize) {
       const saved = ((item.origSize - item.finalSize) / item.origSize * 100).toFixed(0);
       st.innerHTML = `<span style="color:var(--success)">${kb} KB (saved ${saved}%)</span>`;
+    } else if (item.finalSize > item.origSize) {
+      const increase = ((item.finalSize - item.origSize) / item.origSize * 100).toFixed(0);
+      st.innerHTML = `<span style="color:var(--warning)">${kb} KB (${increase}% larger)</span>`;
     } else {
-      st.innerHTML = `<span style="color:var(--success)">${kb} KB</span>`;
+      st.innerHTML = `<span style="color:var(--success)">${kb} KB (same size)</span>`;
     }
     card.querySelector('.btn-dl').disabled = false;
     card.querySelector('.btn-cmp').disabled = false;
@@ -816,16 +835,24 @@ function updateCard(item, status, text, finalUrl) {
 
 // ─── Process dispatch ────────────────────────────────────
 async function processItem(item) {
+  const mergeItems = item.tool === 'merge'
+    ? items.filter(candidate => candidate.tool === 'merge' && candidate.mergeBatchId === item.mergeBatchId)
+    : [];
+  if (item.tool === 'merge' && item !== mergeItems[0]) {
+    updateCard(item, 'skip', 'Included in the merged image');
+    return;
+  }
   updateCard(item, 'proc', 'Processing...');
   try {
     const img = await loadImage(item.file);
+    if (item.origUrl) URL.revokeObjectURL(item.origUrl);
     item.origUrl = URL.createObjectURL(item.file);
 
     let result;
     if (item.preset) {
       result = await processPreset(item, img, item.preset);
     } else {
-      switch (activeTool) {
+      switch (item.tool) {
         case 'compress':  result = await processCompress(item, img); break;
         case 'resize':    result = await processResize(item, img); break;
         case 'crop':      result = await processCrop(item, img); break;
@@ -845,10 +872,24 @@ async function processItem(item) {
       }
     }
 
+    if (!result || !result.blob || !result.dataUrl) throw new Error('Image processing returned no result');
+    const previousUrlWasSaved = !!(item.finalBlob && item.finalUrl);
+    if (previousUrlWasSaved) {
+      item.history.push({ blob: item.finalBlob, url: item.finalUrl });
+      if (item.history.length > 20) {
+        const expired = item.history.shift();
+        if (expired.url) URL.revokeObjectURL(expired.url);
+      }
+    }
+    if (result.name) {
+      item.name = result.name;
+      const card = GRID.querySelector(`[data-id="${item.id}"]`);
+      if (card) card.querySelector('.card-name').textContent = result.name;
+    }
     item.finalBlob = result.blob;
     item.finalSize = result.blob.size;
-    if (item.finalUrl && item.history) item.history.push({ blob: item.finalBlob, url: item.finalUrl });
-    if (item.history && item.history.length > 20) item.history.shift();
+    item.warning = result.warning || null;
+    if (item.finalUrl && item.finalUrl !== result.dataUrl && !previousUrlWasSaved) URL.revokeObjectURL(item.finalUrl);
     item.finalUrl = result.dataUrl;
     updateCard(item, 'done', '', item.finalUrl);
   } catch (e) {
@@ -894,7 +935,7 @@ function updatePresetSelect(selectedId) {
 
 function capturePresetSettings() {
   const controls = {};
-  document.querySelectorAll('.tool-section input[id], .tool-section select[id]').forEach(el => {
+  document.querySelectorAll('.tool-panel input[id], .tool-panel select[id]').forEach(el => {
     if (!el.id) return;
     if (el.type === 'checkbox' || el.type === 'radio') controls[el.id] = { checked: el.checked };
     else controls[el.id] = { value: el.value };
@@ -923,6 +964,7 @@ function restorePresetSettings(preset) {
     btn.classList.toggle('active', btn.dataset.ar === (preset.cropAspect || 'free')));
   const tab = document.querySelector(`.tool-tab[data-tool="${preset.tool}"]`);
   if (tab) tab.click();
+  syncSliderLabels();
 }
 
 function applyPresetStepSettings(settings) {
@@ -953,6 +995,10 @@ async function processPreset(item, img, preset) {
 
   for (const step of preset.steps || []) {
     applyPresetStepSettings(step.settings);
+    if (step.cropAspect) {
+      document.querySelectorAll('.crop-ar').forEach(btn =>
+        btn.classList.toggle('active', btn.dataset.ar === step.cropAspect));
+    }
     const tempItem = { ...item, file: currentFile };
     switch (step.tool) {
       case 'compress': lastResult = await processCompress(tempItem, currentImg); break;
@@ -966,6 +1012,9 @@ async function processPreset(item, img, preset) {
       case 'sharpen': lastResult = await processSharpen(tempItem, currentImg); break;
       case 'upscale': lastResult = await processUpscale(tempItem, currentImg); break;
       case 'meme': lastResult = await processMeme(tempItem, currentImg); break;
+      case 'removebg': lastResult = await processRemoveBg(tempItem, currentImg); break;
+      case 'info': lastResult = await processInfo(tempItem, currentImg); break;
+      case 'ocr': lastResult = await processOcr(tempItem, currentImg); break;
       default: throw new Error('Unsupported preset step: ' + step.tool);
     }
     if (!lastResult?.blob) throw new Error('Preset step failed: ' + step.tool);
@@ -996,6 +1045,7 @@ document.getElementById('applyPresetBtn').addEventListener('click', () => {
 });
 
 document.getElementById('savePresetBtn').addEventListener('click', () => {
+  if (activeTool === 'merge') { toast('Merge cannot be saved as a single-image preset'); return; }
   const name = document.getElementById('presetName').value.trim();
   if (!name) { toast('Enter a preset name'); return; }
   const snapshot = capturePresetSettings();
@@ -1006,7 +1056,7 @@ document.getElementById('savePresetBtn').addEventListener('click', () => {
     tool: snapshot.tool,
     controls: snapshot.controls,
     cropAspect: snapshot.cropAspect,
-    steps: [{ tool: snapshot.tool, settings: {} }],
+    steps: [{ tool: snapshot.tool, settings: {}, cropAspect: snapshot.cropAspect }],
   };
   preset.steps[0].settings = Object.fromEntries(
     Object.entries(snapshot.controls).map(([id, state]) => [id, Object.prototype.hasOwnProperty.call(state, 'checked') ? state.checked : state.value])
@@ -1213,6 +1263,20 @@ function restoreProjectSettings(snapshot) {
   }
   document.querySelectorAll('.crop-ar').forEach(btn =>
     btn.classList.toggle('active', btn.dataset.ar === (snapshot.cropAspect || 'free')));
+  syncSliderLabels();
+}
+
+function syncSliderLabels() {
+  const suffixes = {
+    fltGray: '%', fltSepia: '%', fltBlur: 'px', fltBright: '%', fltContrast: '%', fltSat: '%',
+    bdrWidth: 'px', bdrRadius: 'px', rwWidth: '%', rwHeight: '%', rwStrength: '',
+    shpAmount: '%', shpDenoise: '', rgbTol: '',
+  };
+  for (const [id, suffix] of Object.entries(suffixes)) {
+    const input = document.getElementById(id);
+    const output = document.getElementById(id + 'V');
+    if (input && output) output.textContent = input.value + suffix;
+  }
 }
 
 document.getElementById('deleteProjectBtn').addEventListener('click', async () => {
@@ -1245,58 +1309,48 @@ async function processCompress(item, img) {
 
   const c = document.createElement('canvas');
   const ctx = c.getContext('2d');
-  const needAlpha = hasAlpha || keepPng || ext === 'png';
+  const needPng = hasAlpha || (keepPng && ext === 'png');
 
   const strategies = [];
-  if (needAlpha) {
-    strategies.push({fmt:'png', mime:'image/png', scales:[1,0.7,0.5]});
+  if (needPng) {
+    strategies.push({ fmt: 'png', mime: 'image/png', scales: [1,0.8,0.6,0.4,0.3,0.2,0.1] });
   } else {
-    strategies.push({fmt:'jpeg', mime:'image/jpeg', scales:[1,0.8,0.6,0.4]});
+    strategies.push({ fmt: 'jpeg', mime: 'image/jpeg', scales: [1,0.8,0.6,0.4,0.3,0.2,0.1], lossy: true });
   }
-  if (SUPPORTS_WEBP && !needAlpha) {
-    strategies.push({fmt:'webp', mime:'image/webp', scales:[1,0.8,0.6,0.4]});
+  if (SUPPORTS_WEBP && !needPng) {
+    strategies.push({ fmt: 'webp', mime: 'image/webp', scales: [1,0.8,0.6,0.4,0.3,0.2,0.1], lossy: true });
   }
 
+  let smallestBlob = item.file;
   for (const strat of strategies) {
     for (const scale of strat.scales) {
       const sw = Math.round(w * scale), sh = Math.round(h * scale);
-      if (sw < 24 || sh < 24) continue;
+      if (sw < 1 || sh < 1) continue;
       c.width = sw; c.height = sh;
       if (strat.fmt === 'jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0,0,sw,sh); }
       ctx.drawImage(img, 0, 0, sw, sh);
 
-      // Quick try at quality 50
-      const quickBlob = await blobFromCanvas(c, strat.mime, 50);
-      if (quickBlob && quickBlob.size <= targetBytes && quickBlob.size > 100) {
-        return { blob: quickBlob, dataUrl: URL.createObjectURL(quickBlob) };
+      if (!strat.lossy) {
+        const blob = await blobFromCanvas(c, strat.mime);
+        if (blob.size < smallestBlob.size) smallestBlob = blob;
+        if (blob.size <= targetBytes) return { blob, dataUrl: URL.createObjectURL(blob) };
+        continue;
       }
 
-      // Binary search (5 iterations, quality 10-90)
-      let lo = 10, hi = 90, bestQ = 10, bestBlob = quickBlob;
-      for (let iter = 0; iter < 5; iter++) {
-        const mid = Math.floor((lo + hi) / 2);
-        const blob = await blobFromCanvas(c, strat.mime, mid);
-        if (!blob || blob.size <= 0) { hi = mid - 1; continue; }
-        if (blob.size <= targetBytes) { bestQ = mid; bestBlob = blob; lo = mid + 1; }
-        else { hi = mid - 1; }
+      let low = 10, high = 90, bestBlob = null;
+      for (let iter = 0; iter < 6; iter++) {
+        const quality = Math.floor((low + high) / 2);
+        const blob = await blobFromCanvas(c, strat.mime, quality);
+        if (blob.size < smallestBlob.size) smallestBlob = blob;
+        if (blob.size <= targetBytes) { bestBlob = blob; low = quality + 1; }
+        else high = quality - 1;
       }
-      if (bestBlob && bestBlob.size <= targetBytes && bestBlob.size > 100) {
-        return { blob: bestBlob, dataUrl: URL.createObjectURL(bestBlob) };
-      }
+      if (bestBlob) return { blob: bestBlob, dataUrl: URL.createObjectURL(bestBlob) };
     }
   }
 
-  // Last resort: aggressive scale down
-  for (let scale = 0.3; scale >= 0.1; scale -= 0.05) {
-    const sw = Math.max(16, Math.round(w * scale)), sh = Math.max(16, Math.round(h * scale));
-    c.width = sw; c.height = sh;
-    ctx.fillStyle = '#fff'; ctx.fillRect(0,0,sw,sh);
-    ctx.drawImage(img, 0, 0, sw, sh);
-    const blob = await blobFromCanvas(c, 'image/jpeg', 40);
-    if (blob && blob.size > 100) return { blob, dataUrl: URL.createObjectURL(blob) };
-  }
-
-  return { blob: item.file, dataUrl: URL.createObjectURL(item.file) };
+  const warning = `could not reach the ${Math.ceil(targetBytes / 1024)} KB target`;
+  return { blob: smallestBlob, dataUrl: URL.createObjectURL(smallestBlob), warning };
 }
 
 // ─── Tool: Resize ────────────────────────────────────────
@@ -1365,9 +1419,11 @@ async function processConvert(item, img) {
   const ctx = c.getContext('2d');
   if (fmt === 'jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0,0,iw,ih); }
   ctx.drawImage(img, 0, 0);
-  const mimeMap = { jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', bmp: 'image/bmp' };
-  const mime = mimeMap[fmt] || 'image/png';
+  const mimeMap = { jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+  const mime = mimeMap[fmt];
+  if (!mime) throw new Error('Unsupported output format: ' + fmt);
   const blob = await blobFromCanvas(c, mime, quality);
+  if (blob.type !== mime) throw new Error(`${fmt.toUpperCase()} export is not supported by this browser`);
   return { blob, dataUrl: URL.createObjectURL(blob) };
 }
 
@@ -1589,14 +1645,16 @@ function smartFill(data, w, h, rx, ry, rw, rh, strength) {
 
 // ─── Tool: Merge ─────────────────────────────────────────
 async function processMerge(item, img) {
-  // Collect all loaded images for merging
-  const loaded = await Promise.all(items.filter(i => i !== item).map(async i => {
-    try { return { img: await loadImage(i.file), item: i }; } catch { return null; }
-  }));
-  const all = [{ img, item }, ...loaded.filter(Boolean)];
+  const batchItems = items.filter(candidate => candidate.tool === 'merge' && candidate.mergeBatchId === item.mergeBatchId);
+  if (batchItems.length < 2) throw new Error('Add at least two images to merge');
+  const loaded = await Promise.all(batchItems.filter(i => i !== item).map(async other => ({
+    img: await loadImage(other.file),
+    item: other,
+  })));
+  const all = [{ img, item }, ...loaded];
 
   const dir = document.getElementById('mrgDir').value;
-  const gap = parseInt(document.getElementById('mrgGap').value) || 4;
+  const gap = Math.max(0, parseInt(document.getElementById('mrgGap').value) || 0);
 
   let cw, ch;
   if (dir === 'h') {
@@ -1618,7 +1676,7 @@ async function processMerge(item, img) {
   }
 
   const blob = await blobFromCanvas(c, 'image/png');
-  return { blob, dataUrl: URL.createObjectURL(blob) };
+  return { blob, dataUrl: URL.createObjectURL(blob), name: 'merged.png' };
 }
 
 // ─── Tool: Remove BG ────────────────────────────────────
@@ -2058,6 +2116,7 @@ function undoItem(item) {
     item.finalBlob = prev.blob;
     item.finalSize = prev.blob.size;
     item.finalUrl = prev.url;
+    item.warning = null;
     const card = GRID.querySelector(`[data-id="${item.id}"]`);
     if (card) {
       card.querySelector('.card-img').src = item.finalUrl;
@@ -2138,10 +2197,9 @@ function openDropboxChooser() {
 }
 document.getElementById('reprocessAllBtn').addEventListener('click', () => {
   if (!items.length) return;
-  const preset = getSelectedPreset();
-  activePreset = preset;
   for (const item of items) {
-    item.preset = preset || null;
+    item.tool = activeTool;
+    item.preset = null;
     if (item.origUrl) URL.revokeObjectURL(item.origUrl);
     if (item.finalUrl) URL.revokeObjectURL(item.finalUrl);
     item.finalBlob = null; item.finalSize = null; item.finalUrl = null; item.status = 'pending';
@@ -2161,27 +2219,23 @@ document.getElementById('reprocessAllBtn').addEventListener('click', () => {
 
 document.getElementById('applyAllBtn').addEventListener('click', () => {
   if (!items.length) { toast('No items'); return; }
-  const preset = getSelectedPreset();
-  activePreset = preset;
-  if (preset) {
-    items.forEach(item => { item.preset = preset; });
-  } else {
-    items.forEach(item => { item.preset = null; });
-  }
+  items.forEach(item => { item.tool = activeTool; item.preset = null; });
   processSequential(items.slice());
   toast('Re-applying to ' + items.length + ' images');
 });
 
 // Process items sequentially, yielding between each to keep UI responsive
-function processSequential(queue) {
+async function processSequential(queue) {
   if (!queue.length) return;
   const item = queue.shift();
-  // Use setTimeout to yield to browser paint/compositing
-  setTimeout(() => {
-    processItem(item);
-    // Use requestIdleCallback for next batch to avoid jank
-    if (queue.length) requestIdleCallback(() => processSequential(queue), { timeout: 200 });
-  }, 0);
+  await new Promise(resolve => scheduleIdle(async () => {
+    try {
+      await processItem(item);
+    } finally {
+      resolve();
+    }
+  }));
+  if (queue.length) await processSequential(queue);
 }
 
 // ─── UI extras ────────────────────────────────────────────
@@ -2287,15 +2341,16 @@ function checkAlphaSmall(img) {
   const d = ctx.getImageData(0,0,64,64).data;
   let t = 0;
   for (let i = 3; i < d.length; i += 4) if (d[i] < 254) t++;
-  return t / (d.length / 4) > 0.02;
+  return t > 0;
 }
 
 function loadImage(file) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
-    img.onload = () => resolve(img);
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
     img.onerror = () => {
+      URL.revokeObjectURL(url);
       const r = new FileReader();
       r.onload = e => { const f = new Image(); f.onload = () => resolve(f); f.onerror = () => reject(new Error('Failed to decode')); f.src = e.target.result; };
       r.onerror = () => reject(new Error('Failed to read'));
@@ -2306,7 +2361,19 @@ function loadImage(file) {
 }
 
 function blobFromCanvas(c, mime, q) {
-  return new Promise(resolve => { try { c.toBlob(b => resolve(b||new Blob([])), mime, q); } catch { resolve(new Blob([])); } });
+  return new Promise((resolve, reject) => {
+    try {
+      c.toBlob(blob => {
+        if (!blob || !blob.size) {
+          reject(new Error('The browser could not encode this image'));
+          return;
+        }
+        resolve(blob);
+      }, mime, q);
+    } catch (error) {
+      reject(error);
+    }
+  });
 }
 
 function downloadOne(item) {
@@ -2327,7 +2394,11 @@ function downloadOne(item) {
 
 function removeItem(id) {
   const item = items.find(i=>i.id===id);
-  if (item) { if (item.origUrl) URL.revokeObjectURL(item.origUrl); if (item.finalUrl) URL.revokeObjectURL(item.finalUrl); }
+  if (item) {
+    if (item.origUrl) URL.revokeObjectURL(item.origUrl);
+    if (item.finalUrl) URL.revokeObjectURL(item.finalUrl);
+    item.history.forEach(entry => { if (entry.url) URL.revokeObjectURL(entry.url); });
+  }
   items = items.filter(i=>i.id!==id);
   const card = GRID.querySelector(`[data-id="${id}"]`);
   if (card) card.remove();
